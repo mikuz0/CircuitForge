@@ -23,11 +23,12 @@ data class Component(
 )
 
 /**
- * Свойство компонента (ключ/значение/единица измерения).
+ * Свойство компонента (ключ/описание/значение/единица измерения).
  */
 @Serializable
 data class Property(
     val key: String = "",
+    val description: String = "",
     val value: String = "",
     val unit: String = "",
 )

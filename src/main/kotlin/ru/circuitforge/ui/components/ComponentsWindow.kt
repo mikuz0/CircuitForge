@@ -70,6 +70,7 @@ class ComponentsWindow : ProjectAware {
 
     // Поля формы основных свойств
     private val mainPropKeyField = TextField()
+    private val mainPropDescField = TextField()
     private val mainPropValueField = TextField()
     private val mainPropUnitField = TextField()
     private val mainPropAddButton = Button(I18n.tr("components.btn.add.property"))
@@ -77,6 +78,7 @@ class ComponentsWindow : ProjectAware {
 
     // Поля формы дополнительных свойств
     private val extraPropKeyField = TextField()
+    private val extraPropDescField = TextField()
     private val extraPropValueField = TextField()
     private val extraPropUnitField = TextField()
     private val extraPropAddButton = Button(I18n.tr("components.btn.add.property"))
@@ -204,15 +206,17 @@ class ComponentsWindow : ProjectAware {
         grid.vgap = 5.0
         grid.padding = Insets(5.0)
         val keyLabel = Label(I18n.tr("components.label.property.key"))
+        val descLabel = Label(I18n.tr("components.label.property.description"))
         val valueLabel = Label(I18n.tr("components.label.property.value"))
         val unitLabel = Label(I18n.tr("components.label.property.unit"))
         GridPane.setConstraints(keyLabel, 0, 0)
         GridPane.setConstraints(keyField, 1, 0)
-        GridPane.setConstraints(valueLabel, 0, 1)
-        GridPane.setConstraints(valueField, 1, 1)
-        GridPane.setConstraints(unitLabel, 0, 2)
-        GridPane.setConstraints(unitField, 1, 2)
-        grid.children.setAll(keyLabel, keyField, valueLabel, valueField, unitLabel, unitField)
+        GridPane.setConstraints(descLabel, 0, 1)
+        GridPane.setConstraints(valueLabel, 0, 2)
+        GridPane.setConstraints(valueField, 1, 2)
+        GridPane.setConstraints(unitLabel, 0, 3)
+        GridPane.setConstraints(unitField, 1, 3)
+        grid.children.setAll(keyLabel, keyField, descLabel, valueLabel, valueField, unitLabel, unitField)
         val buttonBar = HBox(10.0, addButton, deleteButton).apply { alignment = Pos.CENTER_LEFT }
         return VBox(
             10.0, Label(I18n.tr("components.label.properties")),
@@ -434,6 +438,22 @@ class ComponentsWindow : ProjectAware {
                     }
                 }
             }
+        val descCol =
+            TableColumn<Property, String>(I18n.tr("components.label.property.description")).apply {
+                isEditable = true
+                prefWidth = 200.0
+                setCellValueFactory { javafx.beans.property.SimpleStringProperty(it.value.description) }
+                setupEditableCell()
+                setOnEditCommit { event ->
+                    val prop = event.rowValue
+                    val newDesc = event.newValue?.trim() ?: ""
+                    val idx = list.indexOf(prop)
+                    if (idx >= 0) {
+                        list[idx] = prop.copy(description = newDesc)
+                        markDirty()
+                    }
+                }
+            }
         val valueCol =
             TableColumn<Property, String>(I18n.tr("components.label.property.value")).apply {
                 isEditable = true
@@ -466,7 +486,7 @@ class ComponentsWindow : ProjectAware {
                     }
                 }
             }
-        table.columns.setAll(keyCol, valueCol, unitCol)
+        table.columns.setAll(keyCol, descCol, valueCol, unitCol)
         table.items = list
     }
 
@@ -485,8 +505,8 @@ class ComponentsWindow : ProjectAware {
         listOf(
             componentNameField.textProperty(), componentDescField.textProperty(),
             refPrefixField.textProperty(),
-            mainPropKeyField.textProperty(), mainPropValueField.textProperty(), mainPropUnitField.textProperty(),
-            extraPropKeyField.textProperty(), extraPropValueField.textProperty(), extraPropUnitField.textProperty(),
+            mainPropKeyField.textProperty(), mainPropDescField.textProperty(), mainPropValueField.textProperty(), mainPropUnitField.textProperty(),
+            extraPropKeyField.textProperty(), extraPropDescField.textProperty(), extraPropValueField.textProperty(), extraPropUnitField.textProperty(),
         ).forEach { it.addListener { _, _, _ -> markDirty() } }
     }
 
@@ -714,6 +734,7 @@ class ComponentsWindow : ProjectAware {
 
     private fun addMainPropertyRow() {
         val key = mainPropKeyField.text.trim()
+        val description = mainPropDescField.text.trim()
         val value = mainPropValueField.text.trim()
         val unit = mainPropUnitField.text.trim()
         if (key.isBlank()) {
@@ -724,8 +745,9 @@ class ComponentsWindow : ProjectAware {
             UiUtils.errorAlert(I18n.tr("common.alert.error"), I18n.tr("components.alert.property.key.duplicate", key))
             return
         }
-        mainPropertyList.add(Property(key = key, value = value, unit = unit))
+        mainPropertyList.add(Property(key = key, description = description, value = value, unit = unit))
         mainPropKeyField.clear()
+        mainPropDescField.clear()
         mainPropValueField.clear()
         mainPropUnitField.clear()
         markDirty()
@@ -739,6 +761,7 @@ class ComponentsWindow : ProjectAware {
 
     private fun addExtraPropertyRow() {
         val key = extraPropKeyField.text.trim()
+        val description = extraPropDescField.text.trim()
         val value = extraPropValueField.text.trim()
         val unit = extraPropUnitField.text.trim()
         if (key.isBlank()) {
@@ -749,8 +772,9 @@ class ComponentsWindow : ProjectAware {
             UiUtils.errorAlert(I18n.tr("common.alert.error"), I18n.tr("components.alert.property.key.duplicate", key))
             return
         }
-        extraPropertyList.add(Property(key = key, value = value, unit = unit))
+        extraPropertyList.add(Property(key = key, description = description, value = value, unit = unit))
         extraPropKeyField.clear()
+        extraPropDescField.clear()
         extraPropValueField.clear()
         extraPropUnitField.clear()
         markDirty()
