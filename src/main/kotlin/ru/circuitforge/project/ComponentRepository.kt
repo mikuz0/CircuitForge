@@ -46,6 +46,7 @@ object ComponentRepository {
         name: String,
         description: String,
         refPrefix: String,
+        componentClass: String = "",
         ports: List<Port> = emptyList(),
         mainProperties: List<Property> = emptyList(),
         extraProperties: List<Property> = emptyList(),
@@ -54,6 +55,7 @@ object ComponentRepository {
         val component =
             Component(
                 schemaVersion = 1,
+                componentClass = componentClass,
                 name = name,
                 description = description,
                 refPrefix = refPrefix,
@@ -104,6 +106,7 @@ object ComponentRepository {
         name: String,
         description: String,
         refPrefix: String,
+        componentClass: String = "",
         ports: List<Port>,
         mainProperties: List<Property> = emptyList(),
         extraProperties: List<Property> = emptyList(),
@@ -143,6 +146,7 @@ object ComponentRepository {
             Component(
                 schemaVersion = 1,
                 id = existingId,
+                componentClass = componentClass,
                 name = name,
                 description = description,
                 refPrefix = refPrefix,
@@ -203,6 +207,7 @@ object ComponentRepository {
                                 ComponentSummary(
                                     id = comp.id,
                                     slug = fileSlug,
+                                    componentClass = comp.componentClass,
                                     name = comp.name,
                                     description = comp.description,
                                     refPrefix = comp.refPrefix,

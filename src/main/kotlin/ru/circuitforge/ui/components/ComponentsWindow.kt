@@ -45,6 +45,7 @@ class ComponentsWindow : ProjectAware {
     private val extraPropertyTable = TableView<Property>()
 
     // Поля формы компонента
+    private val componentClassLabel = Label()
     private val componentNameField = TextField()
     private val componentDescField = TextField()
     private val refPrefixField = TextField()
@@ -228,16 +229,19 @@ class ComponentsWindow : ProjectAware {
         grid.hgap = 10.0
         grid.vgap = 8.0
         grid.padding = Insets(10.0)
+        val classLabel = Label(I18n.tr("components.label.class"))
         val nameLabel = Label(I18n.tr("components.label.name"))
         val descLabel = Label(I18n.tr("components.label.description"))
         val refPrefixLabel = Label(I18n.tr("components.label.ref.prefix"))
-        GridPane.setConstraints(nameLabel, 0, 0)
-        GridPane.setConstraints(componentNameField, 1, 0)
-        GridPane.setConstraints(descLabel, 0, 1)
-        GridPane.setConstraints(componentDescField, 1, 1)
-        GridPane.setConstraints(refPrefixLabel, 0, 2)
-        GridPane.setConstraints(refPrefixField, 1, 2)
-        grid.children.setAll(nameLabel, componentNameField, descLabel, componentDescField, refPrefixLabel, refPrefixField)
+        GridPane.setConstraints(classLabel, 0, 0)
+        GridPane.setConstraints(componentClassLabel, 1, 0)
+        GridPane.setConstraints(nameLabel, 0, 1)
+        GridPane.setConstraints(componentNameField, 1, 1)
+        GridPane.setConstraints(descLabel, 0, 2)
+        GridPane.setConstraints(componentDescField, 1, 2)
+        GridPane.setConstraints(refPrefixLabel, 0, 3)
+        GridPane.setConstraints(refPrefixField, 1, 3)
+        grid.children.setAll(classLabel, componentClassLabel, nameLabel, componentNameField, descLabel, componentDescField, refPrefixLabel, refPrefixField)
         val buttonBar =
             HBox(10.0, componentSaveButton, componentDuplicateButton, componentDeleteButton, componentRevertButton).apply {
                 alignment = Pos.CENTER_LEFT
@@ -519,9 +523,9 @@ class ComponentsWindow : ProjectAware {
                         val bomDoc = BomRepository.load(paths)
                         isUsedInBom = bomDoc.items.any { it.componentSlug == originalSlug }
                         if (originalSlug != null) {
-                            newSlug = ComponentRepository.saveComponent(dir, originalSlug, name, description, refPrefix, portList.toList(), mainPropertyList.toList(), extraPropertyList.toList())
+                            newSlug = ComponentRepository.saveComponent(dir, originalSlug, name, description, refPrefix, "", portList.toList(), mainPropertyList.toList(), extraPropertyList.toList())
                         } else {
-                            newSlug = ComponentRepository.createComponent(dir, name, description, refPrefix, portList.toList(), mainPropertyList.toList(), extraPropertyList.toList())
+                            newSlug = ComponentRepository.createComponent(dir, name, description, refPrefix, "", portList.toList(), mainPropertyList.toList(), extraPropertyList.toList())
                         }
                     }
                     return Pair(newSlug ?: "", isUsedInBom)
@@ -649,6 +653,7 @@ class ComponentsWindow : ProjectAware {
     }
 
     private fun clearComponentForm() {
+        componentClassLabel.text = ""
         componentNameField.clear()
         componentDescField.clear()
         refPrefixField.clear()
@@ -660,6 +665,7 @@ class ComponentsWindow : ProjectAware {
 
     private fun loadComponentIntoForm(summary: ComponentSummary) {
         editingComponentSlug = summary.slug
+        componentClassLabel.text = summary.componentClass.ifBlank { "—" }
         componentNameField.text = summary.name
         componentDescField.text = summary.description
         refPrefixField.text = summary.refPrefix

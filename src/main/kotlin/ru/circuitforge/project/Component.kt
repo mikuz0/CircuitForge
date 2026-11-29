@@ -1,6 +1,7 @@
 package ru.circuitforge.project
 
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.SerialName
 
 /**
  * Компонент схемы с портами и префиксом ссылки.
@@ -10,6 +11,8 @@ import kotlinx.serialization.Serializable
 data class Component(
     val schemaVersion: Int = 1,
     val id: String = java.util.UUID.randomUUID().toString(),
+    @SerialName("class")
+    val componentClass: String = "",
     val name: String = "",
     val description: String = "",
     val model3dPath: String? = null,
@@ -48,6 +51,7 @@ data class Port(
 data class ComponentSummary(
     val id: String,
     val slug: String,
+    val componentClass: String = "",
     val name: String,
     val description: String,
     val refPrefix: String,
