@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "class": "MCU",
+  "displayName": "Микроконтроллер",
+  "refPrefix": "DD",
+  "mainProperties": [
+    { "key": "core",       "type": "string", "unit": "",   "mandatory": true, "description": "Процессорное ядро" },
+    { "key": "frequency",  "type": "number", "unit": "МГц", "mandatory": true, "description": "Тактовая частота" },
+    { "key": "flash_size", "type": "number", "unit": "КБ", "mandatory": true, "description": "Объём flash-памяти" },
+    { "key": "ram_size",   "type": "number", "unit": "КБ", "mandatory": true, "description": "Объём ОЗУ" },
+    { "key": "package",    "type": "string", "unit": "",   "mandatory": true, "description": "Типоразмер корпуса" }
+  ],
+  "extraProperties": [
+    { "key": "supply_voltage", "type": "range", "unit": "В", "mandatory": true,  "description": "Диапазон напряжения питания, например \"1.7..3.6\"" },
+    { "key": "producer",       "type": "string", "unit": "", "mandatory": true,  "description": "Производитель" }
+  ],
+  "overrides": {
+    "T_j_max": { "mandatory": true }
+  }
+}

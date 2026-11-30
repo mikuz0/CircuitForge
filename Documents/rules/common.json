@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "name": "common",
+  "description": "Общие правила свойств для всех классов компонентов (ВВФ)",
+  "properties": {
+    "T_A_min":   { "section": "extraProperties", "type": "number", "unit": "°C", "applicability": "applicable", "mandatory": false, "description": "Минимальная рабочая температура окружающей среды" },
+    "T_A_max":   { "section": "extraProperties", "type": "number", "unit": "°C", "applicability": "applicable", "mandatory": true,  "description": "Максимальная рабочая температура окружающей среды" },
+    "T_j_min":   { "section": "extraProperties", "type": "number", "unit": "°C", "applicability": "applicable", "mandatory": false, "description": "Минимальная температура p-n перехода" },
+    "T_j_max":   { "section": "extraProperties", "type": "number", "unit": "°C", "applicability": "applicable", "mandatory": true,  "description": "Максимальная температура p-n перехода" },
+    "T_stg_min": { "section": "extraProperties", "type": "number", "unit": "°C", "applicability": "applicable", "mandatory": false, "description": "Минимальная температура хранения" },
+    "T_stg_max": { "section": "extraProperties", "type": "number", "unit": "°C", "applicability": "applicable", "mandatory": true,  "description": "Максимальная температура хранения" }
+  },
+  "valueRules": {
+    "number": "десятичный разделитель — точка; положительные температуры — со знаком «+»; минус — «-»",
+    "range": "два числа через две точки, например \"-40..+85\"; дроби вида 1/4 запрещены",
+    "tolerance": "формат «±N», единица %",
+    "enum": "значение должно точно совпадать с одним из allowed; регистр значим",
+    "absent": "значение «нет данных» допустимо только для свойства с applicability = applicable и означает реальный пропуск (заполнить позже)",
+    "not_applicable": "поле ОБЯЗАНО присутствовать со значением «нет данных»; любое другое значение — ошибка"
+  },
+  "crossChecks": [
+    "T_A_min <= T_A_max (если оба заполнены числами)",
+    "T_j_min <= T_j_max (если оба заполнены числами)",
+    "T_stg_min <= T_stg_max (если оба заполнены числами)"
+  ]
+}

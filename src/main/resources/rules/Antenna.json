@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "class": "Antenna",
+  "displayName": "Антенна",
+  "refPrefix": "ANT",
+  "mainProperties": [
+    { "key": "frequency", "type": "number", "unit": "МГц", "mandatory": true, "description": "Рабочая частота" },
+    { "key": "type", "type": "string", "unit": "", "mandatory": true, "description": "Тип антенны" }
+  ],
+  "extraProperties": [],
+  "overrides": {
+    "T_A_min": { "applicability": "not_applicable" },
+    "T_A_max": { "applicability": "not_applicable" },
+    "T_j_min": { "applicability": "not_applicable" },
+    "T_j_max": { "applicability": "not_applicable" },
+    "T_stg_min": { "applicability": "not_applicable" },
+    "T_stg_max": { "applicability": "not_applicable" }
+  }
+}

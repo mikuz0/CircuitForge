@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "class": "Capacitor",
+  "displayName": "Конденсатор",
+  "refPrefix": "C",
+  "mainProperties": [
+    { "key": "capacitance", "type": "number", "unit": "мкФ", "mandatory": true, "description": "Номинальная ёмкость (допускаются пФ, нФ — единица указывается в unit)" },
+    { "key": "voltage",     "type": "number", "unit": "В",   "mandatory": true, "description": "Номинальное (предельное) напряжение" },
+    { "key": "package",     "type": "string", "unit": "",    "mandatory": true, "description": "Типоразмер корпуса" },
+    { "key": "dielectric",  "type": "enum",   "unit": "",    "mandatory": true, "description": "Тип диэлектрика", "allowed": ["C0G", "NP0", "X5R", "X7R", "Y5V", "electrolytic", "tantalum", "polymer"] }
+  ],
+  "extraProperties": [
+    { "key": "tolerance", "type": "tolerance", "unit": "%", "mandatory": false, "description": "Допуск ёмкости" }
+  ],
+  "overrides": {
+    "T_j_min": { "applicability": "not_applicable" },
+    "T_j_max": { "applicability": "not_applicable" }
+  }
+}

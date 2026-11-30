@@ -16,6 +16,10 @@ import javafx.stage.Stage
 import org.slf4j.LoggerFactory
 import ru.circuitforge.i18n.I18n
 import ru.circuitforge.project.*
+import ru.circuitforge.rules.ComponentValidator
+import ru.circuitforge.rules.RuleRepository
+import ru.circuitforge.rules.ValidationResult
+import ru.circuitforge.rules.Severity
 import ru.circuitforge.ui.common.ProjectAware
 import ru.circuitforge.ui.common.UiUtils
 import ru.circuitforge.ui.common.setupEditableCell
@@ -33,6 +37,7 @@ class ComponentsWindow : ProjectAware {
             Thread(r, "components-io").apply { isDaemon = true }
         }
     private var projectPaths: ProjectPaths? = null
+    private var rulesBundle: ru.circuitforge.rules.RulesBundle? = null
 
     private val componentList = FXCollections.observableArrayList<ComponentSummary>()
     private val portList = FXCollections.observableArrayList<Port>()
@@ -493,6 +498,30 @@ class ComponentsWindow : ProjectAware {
         val task =
             object : javafx.concurrent.Task<Pair<String, Boolean>>() {
                 override fun call(): Pair<String, Boolean> {
+                    // Валидация перед сохранением
+                    val tempComponent =
+                        Component(
+                            componentClass = componentClassLabel.text.takeIf { it.isNotBlank() && it != "—" } ?: "",
+                            name = name,
+                            description = description,
+                            refPrefix = refPrefix,
+                            refDes = refDes,
+                            ports = portList.toList(),
+                            mainProperties = mainPropertyList.toList(),
+                            extraProperties = extraPropertyList.toList(),
+                        )
+
+                    rulesBundle?.let { bundle ->
+                        val result = ComponentValidator.validate(tempComponent, bundle)
+                        if (!result.isValid) {
+                            // Возвращаем ошибку в FX thread
+                            javafx.application.Platform.runLater {
+                                showValidationErrors(result)
+                            }
+                            return Pair("", false)
+                        }
+                    }
+
                     var isUsedInBom = false
                     var newSlug = originalSlug
                     projectPaths?.let { paths ->
@@ -661,6 +690,14 @@ class ComponentsWindow : ProjectAware {
                     extraPropertyList.setAll(component.extraProperties)
                     isDirty = false
                     logger.info("Component loaded, ports: ${component.ports.size}, mainProps: ${component.mainProperties.size}, extraProps: ${component.extraProperties.size}")
+
+                    // Валидация загруженного компонента
+                    rulesBundle?.let { bundle ->
+                        val result = ComponentValidator.validate(component, bundle)
+                        if (result.issues.isNotEmpty()) {
+                            showValidationWarnings(result)
+                        }
+                    }
                 } catch (e: Exception) {
                     logger.error("Failed to load component from $compPath", e)
                     portList.clear()
@@ -716,6 +753,29 @@ class ComponentsWindow : ProjectAware {
         isDirty = true
     }
 
+    private fun showValidationWarnings(result: ValidationResult) {
+        val errorIssues = result.issues.filter { it.severity == Severity.ERROR }
+        val warningIssues = result.issues.filter { it.severity == Severity.WARNING }
+
+        if (errorIssues.isNotEmpty()) {
+            val msg = errorIssues.joinToString("\n") { "- ${it.message}" }
+            UiUtils.errorAlert(I18n.tr("common.alert.error"), "Ошибка валидации компонента:\n$msg")
+        } else if (warningIssues.isNotEmpty()) {
+            val alert = Alert(Alert.AlertType.WARNING)
+            alert.title = I18n.tr("common.alert.confirm")
+            alert.headerText = "Предупреждения валидации компонента"
+            val msg = warningIssues.joinToString("\n") { "- ${it.message}" }
+            alert.contentText = msg
+            alert.showAndWait()
+        }
+    }
+
+    private fun showValidationErrors(result: ValidationResult) {
+        val errorIssues = result.issues.filter { it.severity == Severity.ERROR }
+        val msg = errorIssues.joinToString("\n") { "- ${it.message}" }
+        UiUtils.errorAlert(I18n.tr("common.alert.error"), "Компонент не проходит валидацию:\n$msg")
+    }
+
     override fun showWindow() = stage.show()
 
     override fun openProject(projectPath: Path) {
@@ -723,6 +783,10 @@ class ComponentsWindow : ProjectAware {
             val project = ProjectRepository.load(projectPath.resolve("project.cfproj"))
             val paths = ProjectPaths(projectPath, project.machineName)
             this.projectPaths = paths
+
+            // Загружаем правила для проекта
+            rulesBundle = RuleRepository.loadRulesForProject(projectPath)
+
             val componentsDir = paths.componentsDir
             if (Files.exists(componentsDir)) {
                 componentList.setAll(ComponentRepository.listComponents(projectPath))

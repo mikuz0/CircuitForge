@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "class": "Crystal",
+  "displayName": "Кварцевый резонатор",
+  "refPrefix": "Y",
+  "mainProperties": [
+    { "key": "frequency", "type": "number", "unit": "МГц", "mandatory": true, "description": "Частота" },
+    { "key": "load_capacitance", "type": "number", "unit": "пФ", "mandatory": true, "description": "Ёмкость нагрузки" },
+    { "key": "accuracy", "type": "number", "unit": "%", "mandatory": true, "description": "Точность" },
+    { "key": "package", "type": "string", "unit": "", "mandatory": true, "description": "Типоразмер корпуса" }
+  ],
+  "extraProperties": [],
+  "overrides": {
+    "T_A_min": { "applicability": "not_applicable" },
+    "T_A_max": { "applicability": "not_applicable" },
+    "T_j_min": { "applicability": "not_applicable" },
+    "T_j_max": { "applicability": "not_applicable" },
+    "T_stg_min": { "applicability": "not_applicable" },
+    "T_stg_max": { "applicability": "not_applicable" }
+  }
+}

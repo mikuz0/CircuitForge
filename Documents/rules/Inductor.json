@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "class": "Inductor",
+  "displayName": "Индуктивность",
+  "refPrefix": "L",
+  "mainProperties": [
+    { "key": "inductance",  "type": "number", "unit": "мкГн", "mandatory": true, "description": "Номинальная индуктивность (допускаются нГн, мГн — единица указывается в unit)" },
+    { "key": "current_rated", "type": "number", "unit": "А",  "mandatory": true, "description": "Номинальный ток" },
+    { "key": "package",     "type": "string", "unit": "",     "mandatory": true, "description": "Типоразмер корпуса" }
+  ],
+  "extraProperties": [
+    { "key": "dcr", "type": "number",    "unit": "Ом",   "mandatory": false, "description": "Сопротивление обмотки постоянному току" },
+    { "key": "srf", "type": "number",    "unit": "МГц",  "mandatory": false, "description": "Частота собственного резонанса" }
+  ],
+  "overrides": {
+    "T_j_min": { "applicability": "not_applicable" },
+    "T_j_max": { "applicability": "not_applicable" }
+  }
+}

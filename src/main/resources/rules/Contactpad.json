@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "class": "Contactpad",
+  "displayName": "Контактная площадка",
+  "refPrefix": "XT",
+  "mainProperties": [
+    { "key": "type", "type": "string", "unit": "", "mandatory": true, "description": "Тип площадки" }
+  ],
+  "extraProperties": [],
+  "overrides": {
+    "T_A_min": { "applicability": "not_applicable" },
+    "T_A_max": { "applicability": "not_applicable" },
+    "T_j_min": { "applicability": "not_applicable" },
+    "T_j_max": { "applicability": "not_applicable" },
+    "T_stg_min": { "applicability": "not_applicable" },
+    "T_stg_max": { "applicability": "not_applicable" }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "class": "Switch",
+  "displayName": "Переключатель",
+  "refPrefix": "SW",
+  "mainProperties": [
+    { "key": "type", "type": "string", "unit": "", "mandatory": true, "description": "Тип переключателя" },
+    { "key": "poles", "type": "number", "unit": "", "mandatory": true, "description": "Количество полюсов" },
+    { "key": "positions", "type": "number", "unit": "", "mandatory": true, "description": "Количество позиций" }
+  ],
+  "extraProperties": [],
+  "overrides": {
+    "T_A_min": { "applicability": "not_applicable" },
+    "T_A_max": { "applicability": "not_applicable" },
+    "T_j_min": { "applicability": "not_applicable" },
+    "T_j_max": { "applicability": "not_applicable" },
+    "T_stg_min": { "applicability": "not_applicable" },
+    "T_stg_max": { "applicability": "not_applicable" }
+  }
+}
