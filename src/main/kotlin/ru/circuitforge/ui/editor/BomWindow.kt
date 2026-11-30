@@ -12,7 +12,6 @@ import ru.circuitforge.i18n.I18n
 import ru.circuitforge.project.*
 import ru.circuitforge.ui.common.ProjectAware
 import ru.circuitforge.ui.common.UiUtils
-import java.nio.file.Files
 import java.nio.file.Path
 import java.util.UUID
 import java.util.concurrent.Executors
@@ -235,8 +234,12 @@ class BomWindow : ProjectAware {
     ) {
         projectPaths?.let { paths ->
             try {
-                val compPath = ComponentRepository.findComponentPathById(paths.projectDir, row.componentId)
-                    ?: run { logger.warn("Component file not found by id: ${row.componentId}"); return@let }
+                val compPath =
+                    ComponentRepository.findComponentPathById(paths.projectDir, row.componentId)
+                        ?: run {
+                            logger.warn("Component file not found by id: ${row.componentId}")
+                            return@let
+                        }
                 val comp = ComponentRepository.load(compPath)
                 val updatedComp = comp.copy(refDes = newRefDes)
                 ComponentRepository.save(compPath, updatedComp)
