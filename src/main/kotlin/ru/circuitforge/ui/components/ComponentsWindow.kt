@@ -49,6 +49,7 @@ class ComponentsWindow : ProjectAware {
     private val componentNameField = TextField()
     private val componentDescField = TextField()
     private val refPrefixField = TextField()
+    private val refDesField = TextField()
 
     // Поля файла компонента
     private val fileNameLabel = Label()
@@ -61,10 +62,7 @@ class ComponentsWindow : ProjectAware {
     private val componentRevertButton = Button(I18n.tr("components.btn.revert"))
     private val componentDuplicateButton = Button(I18n.tr("components.btn.duplicate"))
 
-    // Поля формы порта
-    private val portPinNumberField = TextField()
-    private val portNameField = TextField()
-    private val portDescField = TextField()
+    // Кнопки порта
     private val portAddButton = Button(I18n.tr("components.btn.add.port"))
     private val portDeleteButton = Button(I18n.tr("components.btn.delete.port"))
 
@@ -237,6 +235,7 @@ class ComponentsWindow : ProjectAware {
         val nameLabel = Label(I18n.tr("components.label.name"))
         val descLabel = Label(I18n.tr("components.label.description"))
         val refPrefixLabel = Label(I18n.tr("components.label.ref.prefix"))
+        val refDesLabel = Label(I18n.tr("components.label.ref.des"))
         GridPane.setConstraints(classLabel, 0, 0)
         GridPane.setConstraints(componentClassLabel, 1, 0)
         GridPane.setConstraints(nameLabel, 0, 1)
@@ -245,7 +244,9 @@ class ComponentsWindow : ProjectAware {
         GridPane.setConstraints(componentDescField, 1, 2)
         GridPane.setConstraints(refPrefixLabel, 0, 3)
         GridPane.setConstraints(refPrefixField, 1, 3)
-        grid.children.setAll(classLabel, componentClassLabel, nameLabel, componentNameField, descLabel, componentDescField, refPrefixLabel, refPrefixField)
+        GridPane.setConstraints(refDesLabel, 0, 4)
+        GridPane.setConstraints(refDesField, 1, 4)
+        grid.children.setAll(classLabel, componentClassLabel, nameLabel, componentNameField, descLabel, componentDescField, refPrefixLabel, refPrefixField, refDesLabel, refDesField)
         val buttonBar =
             HBox(10.0, componentSaveButton, componentDuplicateButton, componentDeleteButton, componentRevertButton).apply {
                 alignment = Pos.CENTER_LEFT
@@ -276,22 +277,8 @@ class ComponentsWindow : ProjectAware {
     }
 
     private fun createPortFormPanel(): VBox {
-        val grid = GridPane()
-        grid.hgap = 10.0
-        grid.vgap = 5.0
-        grid.padding = Insets(5.0)
-        val pinLabel = Label(I18n.tr("components.label.pin"))
-        val portNameLabel = Label(I18n.tr("components.label.name"))
-        val portDescLabel = Label(I18n.tr("components.label.description"))
-        GridPane.setConstraints(pinLabel, 0, 0)
-        GridPane.setConstraints(portPinNumberField, 1, 0)
-        GridPane.setConstraints(portNameLabel, 0, 1)
-        GridPane.setConstraints(portNameField, 1, 1)
-        GridPane.setConstraints(portDescLabel, 0, 2)
-        GridPane.setConstraints(portDescField, 1, 2)
-        grid.children.setAll(pinLabel, portPinNumberField, portNameLabel, portNameField, portDescLabel, portDescField)
         val buttonBar = HBox(10.0, portAddButton, portDeleteButton).apply { alignment = Pos.CENTER_LEFT }
-        return VBox(10.0, Label(I18n.tr("components.label.port.properties")), grid, buttonBar).apply { padding = Insets(5.0) }
+        return VBox(10.0, Label(I18n.tr("components.label.port.properties")), buttonBar).apply { padding = Insets(5.0) }
     }
 
     private fun setupComponentTable() {
@@ -504,7 +491,7 @@ class ComponentsWindow : ProjectAware {
         extraPropDeleteButton.setOnAction { deleteExtraProperty() }
         listOf(
             componentNameField.textProperty(), componentDescField.textProperty(),
-            refPrefixField.textProperty(),
+            refPrefixField.textProperty(), refDesField.textProperty(),
             mainPropKeyField.textProperty(), mainPropDescField.textProperty(), mainPropValueField.textProperty(), mainPropUnitField.textProperty(),
             extraPropKeyField.textProperty(), extraPropDescField.textProperty(), extraPropValueField.textProperty(), extraPropUnitField.textProperty(),
         ).forEach { it.addListener { _, _, _ -> markDirty() } }
@@ -526,6 +513,7 @@ class ComponentsWindow : ProjectAware {
         val name = componentNameField.text.trim()
         val description = componentDescField.text.trim()
         val refPrefix = refPrefixField.text.trim().uppercase()
+        val refDes = refDesField.text.trim()
         val model3d: String? = null
         if (name.isBlank()) {
             UiUtils.errorAlert(I18n.tr("common.alert.error"), I18n.tr("components.alert.name.blank"))
@@ -543,9 +531,9 @@ class ComponentsWindow : ProjectAware {
                         val bomDoc = BomRepository.load(paths)
                         isUsedInBom = bomDoc.items.any { it.componentSlug == originalSlug }
                         if (originalSlug != null) {
-                            newSlug = ComponentRepository.saveComponent(dir, originalSlug, name, description, refPrefix, "", portList.toList(), mainPropertyList.toList(), extraPropertyList.toList())
+                            newSlug = ComponentRepository.saveComponent(dir, originalSlug, name, description, refPrefix, refDes, "", portList.toList(), mainPropertyList.toList(), extraPropertyList.toList())
                         } else {
-                            newSlug = ComponentRepository.createComponent(dir, name, description, refPrefix, "", portList.toList(), mainPropertyList.toList(), extraPropertyList.toList())
+                            newSlug = ComponentRepository.createComponent(dir, name, description, refPrefix, refDes, "", portList.toList(), mainPropertyList.toList(), extraPropertyList.toList())
                         }
                     }
                     return Pair(newSlug ?: "", isUsedInBom)
@@ -677,6 +665,7 @@ class ComponentsWindow : ProjectAware {
         componentNameField.clear()
         componentDescField.clear()
         refPrefixField.clear()
+        refDesField.clear()
         fileNameLabel.text = ""
         fileNameField.clear()
         editingComponentSlug = null
@@ -689,6 +678,7 @@ class ComponentsWindow : ProjectAware {
         componentNameField.text = summary.name
         componentDescField.text = summary.description
         refPrefixField.text = summary.refPrefix
+        refDesField.text = summary.refDes
         fileNameLabel.text = "${summary.slug}$CFCOMP_EXT"
         fileNameField.text = summary.slug
         projectPaths?.let { paths ->
@@ -719,10 +709,7 @@ class ComponentsWindow : ProjectAware {
 
     private fun addPortRow() {
         val nextNumber = portList.maxOfOrNull { it.number } ?: 0
-        portList.add(Port(number = nextNumber + 1, pinNumber = portPinNumberField.text.trim(), name = portNameField.text.trim(), description = portDescField.text.trim()))
-        portPinNumberField.clear()
-        portNameField.clear()
-        portDescField.clear()
+        portList.add(Port(number = nextNumber + 1, pinNumber = "${nextNumber + 1}", name = "", description = ""))
         markDirty()
     }
 
