@@ -122,8 +122,8 @@ class RuleRepositoryTest {
                 `class` = "Resistor",
                 overrides =
                     mapOf(
-                        "T_j_min" to OverrideRule(Applicability.NOT_APPLICABLE),
-                        "T_j_max" to OverrideRule(Applicability.NOT_APPLICABLE),
+                        "T_j_min" to OverrideRule(applicability = Applicability.NOT_APPLICABLE),
+                        "T_j_max" to OverrideRule(applicability = Applicability.NOT_APPLICABLE),
                     ),
             )
 
@@ -135,6 +135,97 @@ class RuleRepositoryTest {
         // T_j_min и T_j_max должны быть NOT_APPLICABLE
         assertEquals(Applicability.NOT_APPLICABLE, resolved.properties["T_j_min"]?.applicability)
         assertEquals(Applicability.NOT_APPLICABLE, resolved.properties["T_j_max"]?.applicability)
+    }
+
+    @Test
+    fun `resolveCommonForClass preserves non-overridden fields`() {
+        val common =
+            RuleSchema(
+                properties =
+                    mapOf(
+                        "T_j_min" to
+                            CommonPropertyRule(
+                                section = "extraProperties",
+                                type = "number",
+                                unit = "°C",
+                                applicability = Applicability.APPLICABLE,
+                                mandatory = false,
+                                description = "Min junction temp",
+                            ),
+                        "T_j_max" to
+                            CommonPropertyRule(
+                                section = "extraProperties",
+                                type = "number",
+                                unit = "°C",
+                                applicability = Applicability.APPLICABLE,
+                                mandatory = true,
+                                description = "Max junction temp",
+                            ),
+                    ),
+            )
+        val classRule =
+            ClassRule(
+                `class` = "Resistor",
+                overrides =
+                    mapOf(
+                        "T_j_min" to OverrideRule(applicability = Applicability.NOT_APPLICABLE),
+                        "T_j_max" to OverrideRule(applicability = Applicability.NOT_APPLICABLE),
+                    ),
+            )
+
+        val resolved = RuleRepository.resolveCommonForClass(common, classRule)
+
+        // Applicability изменилась, но остальные поля сохранились
+        val tJMin = resolved.properties["T_j_min"]
+        assertEquals(Applicability.NOT_APPLICABLE, tJMin?.applicability)
+        assertEquals("extraProperties", tJMin?.section)
+        assertEquals("number", tJMin?.type)
+        assertEquals("°C", tJMin?.unit)
+        assertEquals(false, tJMin?.mandatory)
+        assertEquals("Min junction temp", tJMin?.description)
+
+        val tJMax = resolved.properties["T_j_max"]
+        assertEquals(Applicability.NOT_APPLICABLE, tJMax?.applicability)
+        assertEquals("extraProperties", tJMax?.section)
+        assertEquals("number", tJMax?.type)
+        assertEquals("°C", tJMax?.unit)
+        assertEquals(true, tJMax?.mandatory)
+        assertEquals("Max junction temp", tJMax?.description)
+    }
+
+    @Test
+    fun `resolveCommonForClass — partial override only changes specified fields`() {
+        val common =
+            RuleSchema(
+                properties =
+                    mapOf(
+                        "T_j_max" to
+                            CommonPropertyRule(
+                                type = "number",
+                                unit = "°C",
+                                applicability = Applicability.APPLICABLE,
+                                mandatory = true,
+                                description = "Max junction temp",
+                            ),
+                    ),
+            )
+        // Override меняет только mandatory, applicability остаётся APPLICABLE (по умолчанию)
+        val classRule =
+            ClassRule(
+                `class` = "MCU",
+                overrides =
+                    mapOf(
+                        "T_j_max" to OverrideRule(mandatory = false),
+                    ),
+            )
+
+        val resolved = RuleRepository.resolveCommonForClass(common, classRule)
+
+        val tJMax = resolved.properties["T_j_max"]
+        assertEquals(Applicability.APPLICABLE, tJMax?.applicability)
+        assertEquals(false, tJMax?.mandatory)
+        assertEquals("number", tJMax?.type)
+        assertEquals("°C", tJMax?.unit)
     }
 
     @Test

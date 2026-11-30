@@ -524,14 +524,15 @@ class ComponentsWindow : ProjectAware {
 
                     var isUsedInBom = false
                     var newSlug = originalSlug
+                    val componentClassValue = componentClassLabel.text.takeIf { it.isNotBlank() && it != "\u2014" } ?: ""
                     projectPaths?.let { paths ->
                         val dir = paths.projectDir
                         val bomDoc = BomRepository.load(paths)
                         isUsedInBom = bomDoc.items.any { it.componentSlug == originalSlug }
                         if (originalSlug != null) {
-                            newSlug = ComponentRepository.saveComponent(dir, originalSlug, name, description, refPrefix, refDes, "", portList.toList(), mainPropertyList.toList(), extraPropertyList.toList())
+                            newSlug = ComponentRepository.saveComponent(dir, originalSlug, name, description, refPrefix, refDes, componentClassValue, portList.toList(), mainPropertyList.toList(), extraPropertyList.toList())
                         } else {
-                            newSlug = ComponentRepository.createComponent(dir, name, description, refPrefix, refDes, "", portList.toList(), mainPropertyList.toList(), extraPropertyList.toList())
+                            newSlug = ComponentRepository.createComponent(dir, name, description, refPrefix, refDes, componentClassValue, portList.toList(), mainPropertyList.toList(), extraPropertyList.toList())
                         }
                     }
                     return Pair(newSlug ?: "", isUsedInBom)

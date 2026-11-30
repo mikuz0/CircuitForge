@@ -91,6 +91,7 @@ object ComponentValidator {
      * Проверка mainProperties:
      *   - количество и key должны совпадать с правилом
      *   - для каждого свойства: unit совпадает, value парсится по type, enum ∈ allowed
+     *   - «нет данных» допустимо; если mandatory → WARNING (не ERROR)
      */
     private fun validateMainProperties(
         classRule: ClassRule,
@@ -128,15 +129,32 @@ object ComponentValidator {
                 component.mainProperties.find { it.key == rule.key }
                     ?: return@forEach // уже проверено выше
 
+            val value = fileProp.value.trim()
+            if (value.isEmpty() || value == ABSENT_VALUE) {
+                // «нет данных» допустимо; если mandatory → WARNING (не ERROR)
+                if (rule.mandatory) {
+                    issues.add(
+                        ValidationIssue(
+                            rule.key, "main", Severity.WARNING,
+                            "Обязательное свойство '$rule.key' не заполнено",
+                        ),
+                    )
+                }
+                return@forEach
+            }
+
             validateProperty(rule, fileProp, "main", issues)
         }
     }
 
     /**
      * Проверка extraProperties:
-     *   - только applicable-свойства из итогового правила должны присутствовать
-     *   - для not_applicable — значение ОБЯЗАНО "нет данных"
-     *   - для applicable — "нет данных" допустимо
+     *   - applicableKeys = все свойства из resolvedCommon (любой applicability) + classRule.extraProperties
+     *   - для not_applicable — поле ОБЯЗАНО присутствовать со значением "нет данных"
+     *     любое другое значение → WARNING
+     *   - для applicable — "нет данных" допустимо (реальный пропуск);
+     *     если mandatory и "нет данных" → WARNING о незаполненном обязательном свойстве
+     *   - для applicable + mandatory — отсутствующее ключевое слово → ERROR
      */
     private fun validateExtraProperties(
         classRule: ClassRule,
@@ -144,27 +162,23 @@ object ComponentValidator {
         resolvedCommon: ResolvedCommon,
         issues: MutableList<ValidationIssue>,
     ) {
-        // Собрать все applicable свойства из правила:
+        // Собрать ВСЕ известные ключи из правил:
         // 1. extraProperties самого класса
-        // 2. applicable свойства из common с overrides
-        val applicableKeys = mutableSetOf<String>()
+        // 2. Все свойства из resolvedCommon (независимо от applicability)
+        val allKnownKeys = mutableSetOf<String>()
 
-        // extraProperties из class rule
         classRule.extraProperties.forEach { rule ->
-            applicableKeys.add(rule.key)
+            allKnownKeys.add(rule.key)
         }
 
-        // common properties с applicability = applicable (после overrides)
-        resolvedCommon.properties.forEach { (key, propRule) ->
-            if (propRule.applicability == Applicability.APPLICABLE) {
-                applicableKeys.add(key)
-            }
+        resolvedCommon.properties.keys.forEach { key ->
+            allKnownKeys.add(key)
         }
 
         val fileExtraKeys = component.extraProperties.map { it.key }.toSet()
 
-        // Проверка: лишние свойства в extraProperties (не из applicable-списка)
-        fileExtraKeys.filter { it !in applicableKeys }.forEach { key ->
+        // Проверка: лишние свойства в extraProperties (не из набора всех known-ключей)
+        fileExtraKeys.filter { it !in allKnownKeys }.forEach { key ->
             issues.add(
                 ValidationIssue(
                     key, "extra", Severity.WARNING,
@@ -173,7 +187,7 @@ object ComponentValidator {
             )
         }
 
-        // Проверка обязательных applicable свойств
+        // Проверка обязательных свойств classRule.extraProperties
         classRule.extraProperties.forEach { rule ->
             if (rule.mandatory && rule.key !in fileExtraKeys) {
                 issues.add(
@@ -185,6 +199,7 @@ object ComponentValidator {
             }
         }
 
+        // Проверка обязательных resolvedCommon свойств (applicable + mandatory)
         resolvedCommon.properties.forEach { (key, propRule) ->
             if (propRule.applicability == Applicability.APPLICABLE && propRule.mandatory && key !in fileExtraKeys) {
                 issues.add(
@@ -200,26 +215,48 @@ object ComponentValidator {
         component.extraProperties.forEach { fileProp ->
             val ruleKey = fileProp.key
 
-            // Проверяем в class extraProperties
+            // Ищем правило: сначала в class extraProperties, затем в resolved common
             val classPropRule = classRule.extraProperties.find { it.key == ruleKey }
-            // Проверяем в resolved common
             val commonPropRule = resolvedCommon.properties[ruleKey]
 
-            when {
-                classPropRule != null -> {
-                    validateProperty(classPropRule, fileProp, "extra", issues)
+            // Для common-свойств создаём PropertyRule из CommonPropertyRule для единой проверки
+            val propRule: PropertyRule? =
+                classPropRule ?: commonPropRule?.let {
+                    PropertyRule(
+                        key = ruleKey,
+                        type = it.type,
+                        unit = it.unit,
+                        mandatory = it.mandatory,
+                        allowed = emptyList(),
+                    )
                 }
-                commonPropRule != null -> {
-                    // Для common properties в extra — проверка "нет данных" для not_applicable
-                    if (commonPropRule.applicability == Applicability.NOT_APPLICABLE) {
-                        if (fileProp.value != ABSENT_VALUE) {
-                            issues.add(
-                                ValidationIssue(
-                                    ruleKey, "extra", Severity.ERROR,
-                                    "Свойство '$ruleKey' не применимо, значение должно быть '$ABSENT_VALUE'",
-                                ),
-                            )
-                        }
+            val applicability = commonPropRule?.applicability ?: Applicability.APPLICABLE
+            val isMandatory = classPropRule?.mandatory ?: (commonPropRule?.mandatory ?: false)
+
+            // Проверка unit, type, enum, tolerance, range
+            propRule?.let { validateProperty(it, fileProp, "extra", issues) }
+
+            // Семантика "нет данных" по applicability
+            when (applicability) {
+                Applicability.NOT_APPLICABLE -> {
+                    if (fileProp.value != ABSENT_VALUE) {
+                        issues.add(
+                            ValidationIssue(
+                                ruleKey, "extra", Severity.WARNING,
+                                "Свойство '$ruleKey' не применимо для класса '${classRule.`class`}'",
+                            ),
+                        )
+                    }
+                }
+                Applicability.APPLICABLE -> {
+                    // "нет данных" допустимо (реальный пропуск), но если mandatory → предупреждение
+                    if (fileProp.value == ABSENT_VALUE && isMandatory) {
+                        issues.add(
+                            ValidationIssue(
+                                ruleKey, "extra", Severity.WARNING,
+                                "Обязательное свойство '$ruleKey' не заполнено",
+                            ),
+                        )
                     }
                 }
             }
@@ -236,13 +273,6 @@ object ComponentValidator {
                             "Свойство '$key' не применимо, но отсутствует в extraProperties (обязано присутствовать со значением '$ABSENT_VALUE')",
                         ),
                     )
-                } else if (fileProp.value != ABSENT_VALUE) {
-                    issues.add(
-                        ValidationIssue(
-                            key, "extra", Severity.ERROR,
-                            "Свойство '$key' не применимо, значение должно быть '$ABSENT_VALUE' (получено: '${fileProp.value}')",
-                        ),
-                    )
                 }
             }
         }
@@ -250,6 +280,7 @@ object ComponentValidator {
 
     /**
      * Проверка свойства: unit, type parsing, enum.
+     * Для секции "extra" проверка mandatory + "нет данных" выполняется отдельно в validateExtraProperties.
      */
     private fun validateProperty(
         rule: PropertyRule,
@@ -270,14 +301,8 @@ object ComponentValidator {
         // Проверка типа значения
         val value = fileProp.value.trim()
         if (value.isEmpty() || value == ABSENT_VALUE) {
-            if (rule.mandatory) {
-                issues.add(
-                    ValidationIssue(
-                        rule.key, section, Severity.ERROR,
-                        "Обязательное свойство '$rule.key' имеет пустое значение",
-                    ),
-                )
-            }
+            // Для main — обработка «нет данных» делается в validateMainProperties
+            // Для extra — обработка «нет данных» делается в validateExtraProperties
             return
         }
 

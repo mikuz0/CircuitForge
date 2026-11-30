@@ -114,16 +114,28 @@ object RuleRepository {
         classRule.overrides.forEach { (key, overrideRule) ->
             val existing = resolved[key]
             if (existing != null) {
-                resolved[key] =
-                    existing.copy(
-                        applicability = overrideRule.applicability,
-                        mandatory = overrideRule.mandatory ?: existing.mandatory,
-                    )
+                resolved[key] = existing.mergeWith(overrideRule)
             } else {
                 logger.debug("Override for unknown common property: $key")
             }
         }
 
         return ResolvedCommon(resolved, commonRule.crossChecks, commonRule.valueRules)
+    }
+
+    /**
+     * Поле-за-полем накладывают override на common-свойство.
+     * Не-null поля override перекрывают соответствующие поля common;
+     * null-поля остаются от common.
+     */
+    private fun CommonPropertyRule.mergeWith(override: OverrideRule): CommonPropertyRule {
+        return this.copy(
+            section = override.section ?: this.section,
+            type = override.type ?: this.type,
+            unit = override.unit ?: this.unit,
+            applicability = override.applicability,
+            mandatory = override.mandatory ?: this.mandatory,
+            description = override.description ?: this.description,
+        )
     }
 }

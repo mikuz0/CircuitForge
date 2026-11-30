@@ -76,11 +76,17 @@ data class PropertyRule(
 
 /**
  * Переопределение common-свойства для конкретного класса.
+ * Поверхностное слияние: каждое не-null поле перекрывает соответствующее поле CommonPropertyRule.
  */
 @Serializable
 data class OverrideRule(
+    val section: String? = null,
+    val type: String? = null,
+    val unit: String? = null,
     val applicability: Applicability = Applicability.APPLICABLE,
     val mandatory: Boolean? = null,
+    val description: String? = null,
+    val allowed: List<String>? = null,
 )
 
 /**

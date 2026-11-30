@@ -163,3 +163,12 @@ tasks.named("distZip") {
 tasks.test {
     useJUnitPlatform()
 }
+
+ktlint {
+    disabledRules.set(
+        setOf(
+            "multiline-expression-wrapping",
+            "discouraged-comment-location",
+        ),
+    )
+}

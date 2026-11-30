@@ -6,14 +6,15 @@ import java.nio.file.Files
 
 class SingleComponentValidationTest {
     @Test
-    fun `validate capacitor-C2.cfcomp`() {
+    fun `validate capacitor C2 cfcomp`() {
         val path = java.nio.file.Paths.get("/home/mikuz/soft/IdeaProjects/CircuitForge/Documents/components/capacitor-C2.cfcomp")
         val content = Files.readString(path)
 
-        val json = kotlinx.serialization.json.Json {
-            ignoreUnknownKeys = true
-            prettyPrint = true
-        }
+        val json =
+            kotlinx.serialization.json.Json {
+                ignoreUnknownKeys = true
+                prettyPrint = true
+            }
 
         val component = json.decodeFromString(Component.serializer(), content)
 
@@ -35,9 +36,10 @@ class SingleComponentValidationTest {
         }
         println()
 
-        val rules = RuleRepository.loadRulesForProject(
-            java.nio.file.Paths.get("/home/mikuz/soft/IdeaProjects/CircuitForge/Documents")
-        )
+        val rules =
+            RuleRepository.loadRulesForProject(
+                java.nio.file.Paths.get("/home/mikuz/soft/IdeaProjects/CircuitForge/Documents"),
+            )
 
         println("=== Правила ===")
         println("common properties: ${rules.common.properties.keys}")
