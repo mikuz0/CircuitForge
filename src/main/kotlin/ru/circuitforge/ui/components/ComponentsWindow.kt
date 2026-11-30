@@ -66,19 +66,11 @@ class ComponentsWindow : ProjectAware {
     private val portAddButton = Button(I18n.tr("components.btn.add.port"))
     private val portDeleteButton = Button(I18n.tr("components.btn.delete.port"))
 
-    // Поля формы основных свойств
-    private val mainPropKeyField = TextField()
-    private val mainPropDescField = TextField()
-    private val mainPropValueField = TextField()
-    private val mainPropUnitField = TextField()
+    // Кнопки основных свойств
     private val mainPropAddButton = Button(I18n.tr("components.btn.add.property"))
     private val mainPropDeleteButton = Button(I18n.tr("components.btn.delete.property"))
 
-    // Поля формы дополнительных свойств
-    private val extraPropKeyField = TextField()
-    private val extraPropDescField = TextField()
-    private val extraPropValueField = TextField()
-    private val extraPropUnitField = TextField()
+    // Кнопки дополнительных свойств
     private val extraPropAddButton = Button(I18n.tr("components.btn.add.property"))
     private val extraPropDeleteButton = Button(I18n.tr("components.btn.delete.property"))
 
@@ -166,7 +158,6 @@ class ComponentsWindow : ProjectAware {
                             minHeight = 100.0
                         },
                         mainPropertyList,
-                        mainPropKeyField, mainPropValueField, mainPropUnitField,
                         mainPropAddButton, mainPropDeleteButton,
                     )
             }
@@ -180,7 +171,6 @@ class ComponentsWindow : ProjectAware {
                             minHeight = 100.0
                         },
                         extraPropertyList,
-                        extraPropKeyField, extraPropValueField, extraPropUnitField,
                         extraPropAddButton, extraPropDeleteButton,
                     )
             }
@@ -193,33 +183,14 @@ class ComponentsWindow : ProjectAware {
     private fun createPropertyTabContent(
         table: TableView<Property>,
         list: ObservableList<Property>,
-        keyField: TextField,
-        valueField: TextField,
-        unitField: TextField,
         addButton: Button,
         deleteButton: Button,
     ): VBox {
-        val grid = GridPane()
-        grid.hgap = 10.0
-        grid.vgap = 5.0
-        grid.padding = Insets(5.0)
-        val keyLabel = Label(I18n.tr("components.label.property.key"))
-        val descLabel = Label(I18n.tr("components.label.property.description"))
-        val valueLabel = Label(I18n.tr("components.label.property.value"))
-        val unitLabel = Label(I18n.tr("components.label.property.unit"))
-        GridPane.setConstraints(keyLabel, 0, 0)
-        GridPane.setConstraints(keyField, 1, 0)
-        GridPane.setConstraints(descLabel, 0, 1)
-        GridPane.setConstraints(valueLabel, 0, 2)
-        GridPane.setConstraints(valueField, 1, 2)
-        GridPane.setConstraints(unitLabel, 0, 3)
-        GridPane.setConstraints(unitField, 1, 3)
-        grid.children.setAll(keyLabel, keyField, descLabel, valueLabel, valueField, unitLabel, unitField)
         val buttonBar = HBox(10.0, addButton, deleteButton).apply { alignment = Pos.CENTER_LEFT }
         return VBox(
             10.0, Label(I18n.tr("components.label.properties")),
             table,
-            grid, buttonBar,
+            buttonBar,
         ).apply {
             VBox.setVgrow(table, Priority.ALWAYS)
             padding = Insets(5.0)
@@ -492,8 +463,6 @@ class ComponentsWindow : ProjectAware {
         listOf(
             componentNameField.textProperty(), componentDescField.textProperty(),
             refPrefixField.textProperty(), refDesField.textProperty(),
-            mainPropKeyField.textProperty(), mainPropDescField.textProperty(), mainPropValueField.textProperty(), mainPropUnitField.textProperty(),
-            extraPropKeyField.textProperty(), extraPropDescField.textProperty(), extraPropValueField.textProperty(), extraPropUnitField.textProperty(),
         ).forEach { it.addListener { _, _, _ -> markDirty() } }
     }
 
@@ -720,23 +689,8 @@ class ComponentsWindow : ProjectAware {
     }
 
     private fun addMainPropertyRow() {
-        val key = mainPropKeyField.text.trim()
-        val description = mainPropDescField.text.trim()
-        val value = mainPropValueField.text.trim()
-        val unit = mainPropUnitField.text.trim()
-        if (key.isBlank()) {
-            UiUtils.errorAlert(I18n.tr("common.alert.error"), I18n.tr("components.alert.property.key.blank"))
-            return
-        }
-        if (mainPropertyList.any { it.key == key }) {
-            UiUtils.errorAlert(I18n.tr("common.alert.error"), I18n.tr("components.alert.property.key.duplicate", key))
-            return
-        }
-        mainPropertyList.add(Property(key = key, description = description, value = value, unit = unit))
-        mainPropKeyField.clear()
-        mainPropDescField.clear()
-        mainPropValueField.clear()
-        mainPropUnitField.clear()
+        val index = mainPropertyList.size + 1
+        mainPropertyList.add(Property(key = "key$index", description = "", value = "", unit = ""))
         markDirty()
     }
 
@@ -747,23 +701,8 @@ class ComponentsWindow : ProjectAware {
     }
 
     private fun addExtraPropertyRow() {
-        val key = extraPropKeyField.text.trim()
-        val description = extraPropDescField.text.trim()
-        val value = extraPropValueField.text.trim()
-        val unit = extraPropUnitField.text.trim()
-        if (key.isBlank()) {
-            UiUtils.errorAlert(I18n.tr("common.alert.error"), I18n.tr("components.alert.property.key.blank"))
-            return
-        }
-        if (extraPropertyList.any { it.key == key }) {
-            UiUtils.errorAlert(I18n.tr("common.alert.error"), I18n.tr("components.alert.property.key.duplicate", key))
-            return
-        }
-        extraPropertyList.add(Property(key = key, description = description, value = value, unit = unit))
-        extraPropKeyField.clear()
-        extraPropDescField.clear()
-        extraPropValueField.clear()
-        extraPropUnitField.clear()
+        val index = extraPropertyList.size + 1
+        extraPropertyList.add(Property(key = "key$index", description = "", value = "", unit = ""))
         markDirty()
     }
 
