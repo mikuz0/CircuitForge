@@ -337,21 +337,33 @@ object ComponentRepository {
         projectDir: Path,
         componentId: String,
     ): Component? {
+        return findComponentPathById(projectDir, componentId)?.let { load(it) }
+    }
+
+    /**
+     * Находит путь к файлу компонента по его UUID.
+     * Возвращает null, если компонент не найден.
+     */
+    fun findComponentPathById(
+        projectDir: Path,
+        componentId: String,
+    ): Path? {
         val componentsDir = projectDir.resolve("components")
         if (!Files.exists(componentsDir)) return null
         return try {
-            val results = mutableListOf<Component>()
+            var found: Path? = null
             Files.list(componentsDir).use { stream ->
                 stream.filter { it.fileName.toString().endsWith(CFCOMP_EXT) }
                     .forEach { path ->
+                        if (found != null) return@forEach
                         runCatching { load(path) }.getOrNull()
                             ?.takeIf { it.id == componentId }
-                            ?.let { results.add(it) }
+                            ?.also { found = path }
                     }
             }
-            results.firstOrNull()
+            found
         } catch (e: Exception) {
-            logger.error("Failed to find component by id: $componentId", e)
+            logger.error("Failed to find component path by id: $componentId", e)
             null
         }
     }

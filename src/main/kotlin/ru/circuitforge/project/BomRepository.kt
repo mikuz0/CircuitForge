@@ -66,12 +66,9 @@ object BomRepository {
                         try {
                             val comp = ComponentRepository.load(path)
                             val slug = path.fileName.toString().removeSuffix(".cfcomp")
-                            val prefix = comp.refPrefix.uppercase()
-                            val refDes = if (prefix.isNotBlank()) "$prefix${items.size + 1}" else "COMP${items.size + 1}"
                             items.add(
                                 BomItem(
                                     number = items.size + 1,
-                                    refDes = refDes,
                                     componentId = comp.id,
                                     componentSlug = slug,
                                     comment = comp.description,
@@ -118,6 +115,7 @@ object BomRepository {
             val comp = componentCache[item.componentId]
             val compName = comp?.name ?: "<not found>"
             val prefix = comp?.refPrefix ?: "?"
+            val refDes = comp?.refDes ?: ""
             val slug =
                 item.componentSlug.ifBlank {
                     // Если slug пустой, пытаемся найти по componentId в кэше
@@ -132,7 +130,7 @@ object BomRepository {
                 BomRow(
                     bomnetId = item.bomnetId,
                     number = item.number,
-                    refDes = item.refDes,
+                    refDes = refDes,
                     componentId = item.componentId,
                     componentSlug = slug,
                     componentName = compName,

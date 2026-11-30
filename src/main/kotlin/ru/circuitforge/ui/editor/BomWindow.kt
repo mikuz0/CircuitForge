@@ -12,6 +12,7 @@ import ru.circuitforge.i18n.I18n
 import ru.circuitforge.project.*
 import ru.circuitforge.ui.common.ProjectAware
 import ru.circuitforge.ui.common.UiUtils
+import java.nio.file.Files
 import java.nio.file.Path
 import java.util.UUID
 import java.util.concurrent.Executors
@@ -88,7 +89,7 @@ class BomWindow : ProjectAware {
         numberCol.isEditable = false
         numberCol.prefWidth = 50.0
 
-        // Колонка RefDes (редактируемая)
+        // Колонка RefDes (редактируемая — сохраняется в компонент)
         val refDesCol = TableColumn<BomRow, String>("Поз. обозначение")
         refDesCol.setCellValueFactory { javafx.beans.property.SimpleStringProperty(it.value.refDes) }
         refDesCol.prefWidth = 150.0
@@ -143,53 +144,11 @@ class BomWindow : ProjectAware {
         refDesCol.setOnEditCommit { event ->
             val row = event.rowValue
             val newRefDes = event.newValue?.trim() ?: ""
-            if (newRefDes.isBlank()) {
-                tableView.refresh()
-                return@setOnEditCommit
-            }
-
-            // Валидация префикса: извлечь префикс (все символы кроме финальных цифр)
-            val prefixRegex = Regex("^(.*[^0-9])([0-9]+)$")
-            val matchResult = prefixRegex.matchEntire(newRefDes)
-            if (matchResult == null) {
-                if (row.refPrefix.isNotBlank()) {
-                    UiUtils.errorAlert(
-                        I18n.tr("common.alert.error") ?: "Ошибка",
-                        "Поз. обозначение должно содержать префикс '" + row.refPrefix + "' и номер.",
-                    )
-                    tableView.refresh()
-                    return@setOnEditCommit
-                }
-            } else {
-                val extractedPrefix = matchResult.groupValues[1]
-                if (extractedPrefix != row.refPrefix) {
-                    UiUtils.errorAlert(
-                        I18n.tr("common.alert.error") ?: "Ошибка",
-                        "Префикс должен быть '" + row.refPrefix + "', а не '" + extractedPrefix + "'.",
-                    )
-                    tableView.refresh()
-                    return@setOnEditCommit
-                }
-            }
-
-            // Уникальность RefDes
-            if (bomRows.map { it.refDes }.filter { it != row.refDes }.contains(newRefDes)) {
-                UiUtils.errorAlert(
-                    I18n.tr("common.alert.error") ?: "Ошибка",
-                    "Поз. обозначение '" + newRefDes + "' уже существует.",
-                )
-                tableView.refresh()
-                return@setOnEditCommit
-            }
-
-            val index = bomRows.indexOf(row)
-            if (index >= 0) {
-                bomRows[index] = row.copy(refDes = newRefDes)
-                markDirty()
+            if (newRefDes.isNotBlank() && newRefDes != row.refDes) {
+                updateRefDesInComponent(row, newRefDes)
             }
         }
 
-        // Колонка Component (readonly)
         val componentCol = TableColumn<BomRow, String>("Компонент")
         componentCol.setCellValueFactory { javafx.beans.property.SimpleStringProperty(it.value.componentName) }
         componentCol.isEditable = false
@@ -267,6 +226,33 @@ class BomWindow : ProjectAware {
         tableView.items = bomRows
     }
 
+    /**
+     * Обновляет refDes в компоненте и строке таблицы.
+     */
+    private fun updateRefDesInComponent(
+        row: BomRow,
+        newRefDes: String,
+    ) {
+        projectPaths?.let { paths ->
+            try {
+                val compPath = ComponentRepository.findComponentPathById(paths.projectDir, row.componentId)
+                    ?: run { logger.warn("Component file not found by id: ${row.componentId}"); return@let }
+                val comp = ComponentRepository.load(compPath)
+                val updatedComp = comp.copy(refDes = newRefDes)
+                ComponentRepository.save(compPath, updatedComp)
+                // Обновляем строку в таблице
+                val index = bomRows.indexOf(row)
+                if (index >= 0) {
+                    bomRows[index] = row.copy(refDes = newRefDes)
+                }
+                markDirty()
+            } catch (e: Exception) {
+                logger.error("Failed to update component refDes", e)
+                UiUtils.errorAlert("Ошибка", "Не удалось обновить refDes: ${e.message}")
+            }
+        }
+    }
+
     private fun showAddItemDialog() {
         val paths = projectPaths ?: return
         val summaries = ComponentRepository.listComponents(paths.projectDir)
@@ -279,55 +265,30 @@ class BomWindow : ProjectAware {
         }
 
         AddBomItemDialog(stage, paths.projectDir) { selectedComponent ->
-            // Генерация RefDes: prefix + maxNum + 1
-            val prefix = selectedComponent.refPrefix.uppercase()
-            val existingNums =
-                bomRows.mapNotNull { row ->
-                    if (row.refDes.startsWith(prefix)) {
-                        row.refDes.removePrefix(prefix).toIntOrNull()
-                    } else {
-                        null
-                    }
-                }
-            val maxNum = existingNums.maxOrNull() ?: 0
-            val newRefDes = "$prefix${maxNum + 1}"
-
             val newRow =
                 BomRow(
                     bomnetId = UUID.randomUUID().toString(),
                     number = 0,
-                    refDes = newRefDes,
+                    refDes = selectedComponent.refDes,
                     componentId = selectedComponent.componentId,
                     componentSlug = selectedComponent.componentSlug,
                     componentName = selectedComponent.componentName,
                     description = selectedComponent.description,
                     comment = selectedComponent.comment,
-                    refPrefix = prefix,
+                    refPrefix = selectedComponent.refPrefix,
                 )
             bomRows.add(newRow)
             markDirty()
-            logger.info("Added BOM item: $newRefDes (${selectedComponent.componentName})")
+            logger.info("Added BOM item: ${selectedComponent.refDes} (${selectedComponent.componentName})")
         }.show()
     }
 
     private fun duplicateRow() {
         val selected = tableView.selectionModel.selectedItem ?: return
-        val prefix = selected.refPrefix
-        val existingNums =
-            bomRows.mapNotNull { row ->
-                if (row.refDes.startsWith(prefix)) {
-                    row.refDes.removePrefix(prefix).toIntOrNull()
-                } else {
-                    null
-                }
-            }
-        val maxNum = existingNums.maxOrNull() ?: 0
-        val newRefDes = "$prefix${maxNum + 1}"
 
         val dup =
             selected.copy(
                 bomnetId = UUID.randomUUID().toString(),
-                refDes = newRefDes,
                 number = 0,
             )
         bomRows.add(dup)
@@ -391,16 +352,6 @@ class BomWindow : ProjectAware {
     }
 
     private fun saveBom() {
-        val refDesList = bomRows.map { it.refDes }
-        if (refDesList.any { it.isBlank() }) {
-            UiUtils.errorAlert("Ошибка", "Все RefDes должны быть заполнены.")
-            return
-        }
-        if (refDesList.size != refDesList.toSet().size) {
-            UiUtils.errorAlert("Ошибка", "Все RefDes должны быть уникальны.")
-            return
-        }
-
         // Перенумерация #
         val numberedRows = bomRows.mapIndexed { index, row -> row.copy(number = index + 1) }
 
@@ -413,7 +364,6 @@ class BomWindow : ProjectAware {
                                 BomItem(
                                     bomnetId = row.bomnetId,
                                     number = row.number,
-                                    refDes = row.refDes,
                                     componentId = row.componentId,
                                     componentSlug = row.componentSlug,
                                     description = row.description,

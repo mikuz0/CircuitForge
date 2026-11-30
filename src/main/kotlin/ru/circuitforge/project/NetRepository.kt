@@ -75,10 +75,21 @@ object NetRepository {
         }
 
         val bomDoc = BomRepository.load(paths)
-        val bomRefDes = bomDoc.items.map { it.refDes }.toSet()
 
-        val componentsDir = paths.componentsDir
-        val componentCache = mutableMapOf<String, Component?>()
+        // Загружаем компоненты из BOM и получаем refDes из компонентов
+        val componentCache = mutableMapOf<String, Component>()
+        val bomRefDes = mutableSetOf<String>()
+        bomDoc.items.forEach { item ->
+            try {
+                val comp = ComponentRepository.loadComponent(paths.projectDir, item.componentSlug)
+                if (comp.refDes.isNotBlank()) {
+                    componentCache[comp.refDes] = comp
+                    bomRefDes.add(comp.refDes)
+                }
+            } catch (e: Exception) {
+                // Компонент не найден, пропускаем
+            }
+        }
 
         doc.nets.forEach { net ->
             net.connections.forEach { conn ->
@@ -96,19 +107,7 @@ object NetRepository {
                     return@forEach
                 }
 
-                val component =
-                    componentCache.getOrPut(conn.refDes) {
-                        try {
-                            val bomItem = bomDoc.items.find { it.refDes == conn.refDes }
-                            if (bomItem != null) {
-                                ComponentRepository.loadComponent(paths.projectDir, bomItem.componentSlug)
-                            } else {
-                                null
-                            }
-                        } catch (e: Exception) {
-                            null
-                        }
-                    }
+                val component = componentCache[conn.refDes]
 
                 component?.let { comp ->
                     val pinNumbers = comp.ports.map { it.pinNumber }.toSet()

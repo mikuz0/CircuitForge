@@ -39,14 +39,12 @@ class BomRepositoryTest {
                     listOf(
                         BomItem(
                             number = 1,
-                            refDes = "R1",
                             componentId = "uuid-1",
                             componentSlug = "resistor-0603",
                             comment = "10k",
                         ),
                         BomItem(
                             number = 2,
-                            refDes = "C1",
                             componentId = "uuid-2",
                             componentSlug = "capacitor-10uf",
                             comment = "10uF electrolytic",
@@ -60,11 +58,10 @@ class BomRepositoryTest {
 
         assertEquals(2, loaded.items.size)
         assertEquals(1, loaded.items[0].number)
-        assertEquals("R1", loaded.items[0].refDes)
         assertEquals("resistor-0603", loaded.items[0].componentSlug)
         assertEquals("10k", loaded.items[0].comment)
         assertEquals(2, loaded.items[1].number)
-        assertEquals("C1", loaded.items[1].refDes)
+        assertEquals("capacitor-10uf", loaded.items[1].componentSlug)
         assertEquals("10uF electrolytic", loaded.items[1].comment)
     }
 
@@ -103,8 +100,6 @@ class BomRepositoryTest {
         val cItem = bomDoc.items.find { it.componentSlug == "capacitor-10uf" }
         assertNotNull(rItem, "Должен быть элемент с slug resistor-0603")
         assertNotNull(cItem, "Должен быть элемент с slug capacitor-10uf")
-        assertTrue(rItem!!.refDes.startsWith("R"), "RefDes резистора должен начинаться с R")
-        assertTrue(cItem!!.refDes.startsWith("C"), "RefDes конденсатора должен начинаться с C")
     }
 
     @Test
@@ -118,7 +113,6 @@ class BomRepositoryTest {
                     listOf(
                         BomItem(
                             number = 1,
-                            refDes = "R1",
                             componentId = "uuid-1",
                             componentSlug = "resistor-0603",
                             comment = "10k",
@@ -139,14 +133,12 @@ class BomRepositoryTest {
 
         val item = parsed.items[0]
         assertEquals(1, item.number)
-        assertEquals("R1", item.refDes)
         assertEquals("resistor-0603", item.componentSlug)
         assertEquals("10k", item.comment)
 
         assertTrue(jsonContent.contains("\n"), "JSON должен быть отформатирован с переносами")
         assertTrue(jsonContent.contains("\"items\""), "Ключ items должен быть в JSON")
         assertTrue(jsonContent.contains("\"number\""), "Ключ number должен быть в JSON")
-        assertTrue(jsonContent.contains("\"refDes\""), "Ключ refDes должен быть в JSON")
         assertTrue(jsonContent.contains("\"componentSlug\""), "Ключ componentSlug должен быть в JSON")
         assertTrue(jsonContent.contains("\"comment\""), "Ключ comment должен быть в JSON")
     }

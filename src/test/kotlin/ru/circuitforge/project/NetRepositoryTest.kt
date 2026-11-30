@@ -13,17 +13,6 @@ class NetRepositoryTest {
     private fun setupProjectPaths(): ProjectPaths {
         val projectDir = tempDir.resolve("testproject")
         Files.createDirectories(projectDir.resolve("components"))
-        // Создаём BOM с R1 и C1 для валидации
-        val bomDoc =
-            BomDocument(
-                schemaVersion = 1,
-                items =
-                    listOf(
-                        BomItem(number = 1, refDes = "R1", componentId = "uuid-1", componentSlug = "resistor-0603", comment = ""),
-                        BomItem(number = 2, refDes = "C1", componentId = "uuid-2", componentSlug = "capacitor-10uf", comment = ""),
-                    ),
-            )
-        BomRepository.save(ProjectPaths(projectDir, "testproject"), bomDoc)
         return ProjectPaths(projectDir, "testproject")
     }
 
@@ -40,6 +29,47 @@ class NetRepositoryTest {
     @Test
     fun `testSaveAndLoad`() {
         val paths = setupProjectPaths()
+
+        // Создаём компоненты с refDes для валидации
+        val comp1Path = paths.projectDir.resolve("components").resolve("resistor-0603.cfcomp")
+        ComponentRepository.save(
+            comp1Path,
+            Component(
+                schemaVersion = 1, name = "Resistor 0603", description = "", refPrefix = "R", refDes = "R1",
+                ports = listOf(Port(1, "1", "A", ""), Port(2, "2", "B", "")),
+            ),
+        )
+
+        val comp2Path = paths.projectDir.resolve("components").resolve("capacitor-10uf.cfcomp")
+        ComponentRepository.save(
+            comp2Path,
+            Component(
+                schemaVersion = 1, name = "Capacitor 10uF", description = "", refPrefix = "C", refDes = "C1",
+                ports = listOf(Port(1, "1", "A", ""), Port(2, "2", "B", "")),
+            ),
+        )
+
+        // Создаём BOM с этими компонентами
+        val bomDoc =
+            BomDocument(
+                schemaVersion = 1,
+                items =
+                    listOf(
+                        BomItem(
+                            number = 1,
+                            componentId = "uuid-1",
+                            componentSlug = "resistor-0603",
+                            comment = "",
+                        ),
+                        BomItem(
+                            number = 2,
+                            componentId = "uuid-2",
+                            componentSlug = "capacitor-10uf",
+                            comment = "",
+                        ),
+                    ),
+            )
+        BomRepository.save(paths, bomDoc)
 
         val doc =
             NetDocument(
@@ -96,6 +126,16 @@ class NetRepositoryTest {
     fun `testValidateEmptyRefDes`() {
         val paths = setupProjectPaths()
 
+        // Создаём компоненты с refDes для загрузки в кэш
+        val comp1Path = paths.projectDir.resolve("components").resolve("resistor-0603.cfcomp")
+        ComponentRepository.save(
+            comp1Path,
+            Component(
+                schemaVersion = 1, name = "Resistor 0603", description = "", refPrefix = "R", refDes = "R1",
+                ports = listOf(Port(1, "1", "A", "")),
+            ),
+        )
+
         val doc =
             NetDocument(
                 schemaVersion = 1,
@@ -118,6 +158,16 @@ class NetRepositoryTest {
     @Test
     fun `testValidateRefDesNotInBom`() {
         val paths = setupProjectPaths()
+
+        // Создаём компоненты с refDes для загрузки в кэш
+        val comp1Path = paths.projectDir.resolve("components").resolve("resistor-0603.cfcomp")
+        ComponentRepository.save(
+            comp1Path,
+            Component(
+                schemaVersion = 1, name = "Resistor 0603", description = "", refPrefix = "R", refDes = "R1",
+                ports = listOf(Port(1, "1", "A", "")),
+            ),
+        )
 
         val doc =
             NetDocument(
@@ -142,6 +192,25 @@ class NetRepositoryTest {
     fun `testValidateEmptyPinNumber`() {
         val paths = setupProjectPaths()
 
+        // Создаём компоненты с refDes для загрузки в кэш
+        val comp1Path = paths.projectDir.resolve("components").resolve("resistor-0603.cfcomp")
+        ComponentRepository.save(
+            comp1Path,
+            Component(
+                schemaVersion = 1, name = "Resistor 0603", description = "", refPrefix = "R", refDes = "R1",
+                ports = listOf(Port(1, "1", "A", "")),
+            ),
+        )
+
+        // Создаём BOM с этим компонентом
+        BomRepository.save(
+            paths,
+            BomDocument(
+                schemaVersion = 1,
+                items = listOf(BomItem(number = 1, componentId = "uuid-1", componentSlug = "resistor-0603", comment = "")),
+            ),
+        )
+
         val doc =
             NetDocument(
                 schemaVersion = 1,
@@ -165,12 +234,12 @@ class NetRepositoryTest {
     fun `testValidateValidNets`() {
         val paths = setupProjectPaths()
 
-        // Сначала создаём компоненты с правильными пинами
+        // Создаём компоненты с правильными пинами и refDes
         val comp1Path = paths.projectDir.resolve("components").resolve("resistor-0603.cfcomp")
         ComponentRepository.save(
             comp1Path,
             Component(
-                schemaVersion = 1, name = "Resistor 0603", description = "", refPrefix = "R",
+                schemaVersion = 1, name = "Resistor 0603", description = "", refPrefix = "R", refDes = "R1",
                 ports = listOf(Port(1, "1", "A", ""), Port(2, "2", "B", "")),
             ),
         )
@@ -179,8 +248,21 @@ class NetRepositoryTest {
         ComponentRepository.save(
             comp2Path,
             Component(
-                schemaVersion = 1, name = "Capacitor 10uF", description = "", refPrefix = "C",
+                schemaVersion = 1, name = "Capacitor 10uF", description = "", refPrefix = "C", refDes = "C1",
                 ports = listOf(Port(1, "1", "A", ""), Port(2, "2", "B", "")),
+            ),
+        )
+
+        // Создаём BOM с этими компонентами
+        BomRepository.save(
+            paths,
+            BomDocument(
+                schemaVersion = 1,
+                items =
+                    listOf(
+                        BomItem(number = 1, componentId = "uuid-1", componentSlug = "resistor-0603", comment = ""),
+                        BomItem(number = 2, componentId = "uuid-2", componentSlug = "capacitor-10uf", comment = ""),
+                    ),
             ),
         )
 

@@ -15,12 +15,12 @@ data class BomDocument(
  * Элемент BOM — одна строка перечня элементов.
  * bomnetId — уникальный UUID экземпляра (связывает BOM и Nets).
  * componentId — UUID компонента-описания (ссылка на .cfcomp файл).
+ * refDes берётся из компонента и не хранится в BOM.
  */
 @Serializable
 data class BomItem(
     val bomnetId: String = "",
     val number: Int = 0,
-    val refDes: String = "",
     val componentId: String = "",
     val componentSlug: String = "",
     val description: String = "",
