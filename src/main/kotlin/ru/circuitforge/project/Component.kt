@@ -18,6 +18,7 @@ data class Component(
     val model3dPath: String? = null,
     val refPrefix: String = "",
     val refDes: String = "",
+    val kind: String = "",
     val ports: List<Port> = emptyList(),
     val mainProperties: List<Property> = emptyList(),
     val extraProperties: List<Property> = emptyList(),

@@ -3,6 +3,11 @@
   "class": "Capacitor",
   "displayName": "Конденсатор",
   "refPrefix": "C",
+    "portsTemplate": [
+    { "name": "Pin1", "description": "Terminal 1" },
+    { "name": "Pin2", "description": "Terminal 2" }
+  ],
+
   "mainProperties": [
     { "key": "capacitance", "type": "number", "unit": "мкФ", "mandatory": true, "description": "Номинальная ёмкость (допускаются пФ, нФ — единица указывается в unit)" },
     { "key": "voltage",     "type": "number", "unit": "В",   "mandatory": true, "description": "Номинальное (предельное) напряжение" },
@@ -10,7 +15,20 @@
     { "key": "dielectric",  "type": "enum",   "unit": "",    "mandatory": true, "description": "Тип диэлектрика", "allowed": ["C0G", "NP0", "X5R", "X7R", "Y5V", "electrolytic", "tantalum", "polymer"] }
   ],
   "extraProperties": [
-    { "key": "tolerance", "type": "tolerance", "unit": "%", "mandatory": false, "description": "Допуск ёмкости" }
+    { "key": "tolerance", "type": "tolerance", "unit": "%", "mandatory": false, "description": "Допуск ёмкости" },
+
+  { "key": "tolerance", "type": "tolerance", "unit": "%", "mandatory": false,
+    "description": "Допуск ёмкости" },
+  { "key": "T_A_min",   "type": "number", "unit": "°C", "mandatory": false,
+    "description": "Минимальная рабочая температура окружающей среды" },
+  { "key": "T_A_max",   "type": "number", "unit": "°C", "mandatory": false,
+    "description": "Максимальная рабочая температура окружающей среды" },
+  { "key": "T_stg_min", "type": "number", "unit": "°C", "mandatory": false,
+    "description": "Минимальная температура хранения" },
+  { "key": "T_stg_max", "type": "number", "unit": "°C", "mandatory": false,
+    "description": "Максимальная температура хранения" }
+
+
   ],
   "overrides": {
     "T_j_min": { "applicability": "not_applicable" },

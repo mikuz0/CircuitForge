@@ -8,6 +8,10 @@ class SingleComponentValidationTest {
     @Test
     fun `validate capacitor C2 cfcomp`() {
         val path = java.nio.file.Paths.get("/home/mikuz/soft/IdeaProjects/CircuitForge/Documents/components/capacitor-C2.cfcomp")
+        if (!Files.exists(path)) {
+            println("SKIP: capacitor-C2.cfcomp not found")
+            return
+        }
         val content = Files.readString(path)
 
         val json =

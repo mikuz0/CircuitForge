@@ -1,0 +1,270 @@
+{
+    "items": [
+        {
+            "bomnetId": "3a939aa9-be94-43d1-b6e3-213b4b10b7a8",
+            "number": 1,
+            "componentId": "2f01a16c-7d9d-4a35-aefd-a35759af652f",
+            "componentSlug": "capacitor",
+            "comment": "Ёмкость: 4.7, Корпус: 0603, Напряжение: 10, назн.: С5"
+        },
+        {
+            "bomnetId": "21196f7d-8a83-4595-9360-97dab191f2c5",
+            "number": 2,
+            "componentId": "c8f7a6b5-9cad-4ebf-ba4b-5c6d7e8f9aab",
+            "componentSlug": "capacitor",
+            "comment": "Ёмкость: 4.7, Корпус: 0603, Напряжение: 10, Диэлектрик: X7R"
+        },
+        {
+            "bomnetId": "5c0358a8-534a-4df3-b427-44d620c46358",
+            "number": 3,
+            "componentId": "d9a8b7c6-adbe-4fc0-8b5c-6d7e8f9a0abc",
+            "componentSlug": "inductor",
+            "comment": "Индуктивность: 10, Ток насыщения: >300, Корпус: 0603"
+        },
+        {
+            "bomnetId": "aaba2924-14e3-4096-bf76-6a748b435e8b",
+            "number": 4,
+            "componentId": "fdca51f5-b417-4586-98cc-fcbff9960bd5",
+            "componentSlug": "capacitor",
+            "comment": "Ёмкость: 4.7, Корпус: 0603, Напряжение: 10, Диэлектрик: X7R"
+        },
+        {
+            "bomnetId": "118be1b0-4085-4889-9f33-3ee635a5adb0",
+            "number": 5,
+            "componentId": "49cd09d2-1355-4b02-a3fa-66806a87fe5c",
+            "componentSlug": "resistor",
+            "comment": "Номинал: 10, Мощность: 0.1, Допуск: ±1, Корпус: 0603"
+        },
+        {
+            "bomnetId": "d6386c42-e796-4153-ba7a-53dee5df8861",
+            "number": 6,
+            "componentId": "804a488d-3023-41a9-bdf2-675afe3d3764",
+            "componentSlug": "resistor",
+            "comment": "Номинал: 10, Мощность: 0.1, Допуск: ±1, Корпус: 0603"
+        },
+        {
+            "bomnetId": "68847438-8636-42ed-bfab-d45fc9685058",
+            "number": 7,
+            "componentId": "9d1b7aa1-9daa-40ff-a732-21c7968d1be3",
+            "componentSlug": "resistor",
+            "comment": "Номинал: 10, Мощность: 0.1, Допуск: ±1, Корпус: 0603"
+        },
+        {
+            "bomnetId": "90c12aaa-a079-476a-a4f1-ba38b11df43c",
+            "number": 8,
+            "componentId": "068a9eae-481a-4407-970c-d066f5b6decf",
+            "componentSlug": "capacitor",
+            "comment": "Ёмкость: 4.7, Корпус: 0603, Напряжение: 10, Диэлектрик: X7R"
+        },
+        {
+            "bomnetId": "02a7acf2-c95d-451a-bdc9-63f32a89f700",
+            "number": 9,
+            "componentId": "eab9c8d7-becf-4ad1-9c6d-7e8f9a0b1bcd",
+            "componentSlug": "antenna",
+            "comment": "Тип: PCB, Частота: 2400..2483.5"
+        },
+        {
+            "bomnetId": "df49ef4b-2547-41ab-95ac-c0dc12273c41",
+            "number": 10,
+            "componentId": "bc0bba66-1def-4f32-bf48-6628ccfd2851",
+            "componentSlug": "capacitor",
+            "comment": "Ёмкость: 4.7, Корпус: 0603, Напряжение: 10, Диэлектрик: X7R"
+        },
+        {
+            "bomnetId": "92809bef-28e3-412c-9a01-780601b7b92d",
+            "number": 11,
+            "componentId": "f90935d4-29e3-4231-83f9-c7f8fbd09b76",
+            "componentSlug": "capacitor",
+            "comment": "Ёмкость: 4.7, Корпус: 0603, Напряжение: 10, Диэлектрик: X7R"
+        },
+        {
+            "bomnetId": "be920cbd-d7b6-4fea-b2f2-1e1bc224c699",
+            "number": 12,
+            "componentId": "7f3a2b1c-4d5e-4f6a-8b9c-0d1e2f3a4b5c",
+            "componentSlug": "phy6222",
+            "comment": "Ядро: ARM Cortex-M0, Частота: 48, Flash: 256, RAM: 64, Версия BLE: 5.2, Корпус: QFN32"
+        },
+        {
+            "bomnetId": "599ac301-db9d-4190-989c-355a08239d38",
+            "number": 13,
+            "componentId": "d4e5f6a7-b8c9-4d0e-1f2a-3b4c5d6e7f8a",
+            "componentSlug": "inductor",
+            "comment": "Индуктивность: 10, Ток насыщения: >300"
+        },
+        {
+            "bomnetId": "f87f0cde-3064-43eb-ba9b-f50b4e31b2ad",
+            "number": 14,
+            "componentId": "c3d4e5f6-a7b8-4c9d-0e1f-2a3b4c5d6e7f",
+            "componentSlug": "capacitor",
+            "comment": "Диэлектрик: X7R, Напряжение: 50, Корпус: 0603"
+        },
+        {
+            "bomnetId": "ac687ea0-85e4-4c09-8862-784560020791",
+            "number": 15,
+            "componentId": "b7e6f5a4-8b9c-4dae-af3a-4b5c6d7e8f9a",
+            "componentSlug": "capacitor",
+            "comment": "Ёмкость: 2.2, Корпус: 0603, Напряжение: 10, Диэлектрик: X7R"
+        },
+        {
+            "bomnetId": "5466829e-da0a-406c-9c97-d271a394d835",
+            "number": 16,
+            "componentId": "1027cf80-9916-4874-aa7a-16eceeea73d4",
+            "componentSlug": "capacitor",
+            "comment": "Ёмкость: 4.7, Корпус: 0603, Напряжение: 10, Диэлектрик: X7R"
+        },
+        {
+            "bomnetId": "92b07556-512a-4adc-8f29-373ef83428af",
+            "number": 17,
+            "componentId": "877f9396-2a17-4264-9bed-0214343cf8c6",
+            "componentSlug": "capacitor",
+            "comment": "Ёмкость: 4.7, Корпус: 0603, Напряжение: 10, Диэлектрик: X7R"
+        },
+        {
+            "bomnetId": "4a42e609-d498-4483-be09-ec452fc8eb80",
+            "number": 18,
+            "componentId": "5b4dcb5e-240b-4bd8-8b23-a749e2ec0fca",
+            "componentSlug": "capacitor",
+            "comment": "Ёмкость: 4.7, Корпус: 0603, Напряжение: 10, Диэлектрик: X7R"
+        },
+        {
+            "bomnetId": "7acfd6ab-121a-4ff7-a572-f763313f96f8",
+            "number": 19,
+            "componentId": "6ac6da21-1216-47cc-948c-6937efdde78f",
+            "componentSlug": "resistor",
+            "comment": "Номинал: 10, Мощность: 0.1, Допуск: ±1, Корпус: 0603"
+        },
+        {
+            "bomnetId": "4c265a46-7483-4195-b11f-50a2a799042f",
+            "number": 20,
+            "componentId": "7b04aa9e-fb15-4fde-a881-a3f1e4c1edb1",
+            "componentSlug": "resistor",
+            "comment": "Номинал: 10, Мощность: 0.1, Допуск: ±1, Корпус: 0603"
+        },
+        {
+            "bomnetId": "72301712-528a-4d94-802a-c3915508d339",
+            "number": 21,
+            "componentId": "35f90453-491c-4b3c-b9ed-568e5c477ad6",
+            "componentSlug": "capacitor",
+            "comment": "Ёмкость: 4.7, Корпус: 0603, Напряжение: 10, Диэлектрик: X7R"
+        },
+        {
+            "bomnetId": "b75d0de2-5e7b-440a-8564-10b7ab525016",
+            "number": 22,
+            "componentId": "00d732a4-7a88-423d-b461-997e0dda1c58",
+            "componentSlug": "resistor",
+            "comment": "Номинал: 10, Мощность: 0.1, Допуск: ±1, Корпус: 0603"
+        },
+        {
+            "bomnetId": "1c0d86df-ff33-463f-ad22-8c3eb5a61403",
+            "number": 23,
+            "componentId": "80c49294-4bfe-40ec-a38e-812570d5d8ed",
+            "componentSlug": "capacitor",
+            "comment": "Ёмкость: 4.7, Корпус: 0603, Напряжение: 10, Диэлектрик: X7R"
+        },
+        {
+            "bomnetId": "4b21a51e-be58-4200-9e48-f4b651af3d0f",
+            "number": 24,
+            "componentId": "f9105677-56d2-48ca-b884-bb591a66b1bf",
+            "componentSlug": "capacitor",
+            "comment": "Ёмкость: 4.7, Корпус: 0603, Напряжение: 10, назн.: С13"
+        },
+        {
+            "bomnetId": "014a04be-1109-441d-9cf5-b1b83dab4063",
+            "number": 25,
+            "componentId": "a6d5e4f3-7a8b-4c9d-be2f-3a4b5c6d7e8f",
+            "componentSlug": "capacitor",
+            "comment": "Ёмкость: 100, Корпус: 0805, Напряжение: 50, Диэлектрик: X7R"
+        },
+        {
+            "bomnetId": "bd6a5af2-c0ee-4676-a508-909f2aff00dd",
+            "number": 26,
+            "componentId": "f094478c-941f-4917-8d1e-f67129de11a9",
+            "componentSlug": "resistor",
+            "comment": "Номинал: 10, Мощность: 0.1, Допуск: ±1, Корпус: 0603"
+        },
+        {
+            "bomnetId": "23615814-74f7-44aa-a342-62cf3d64bc77",
+            "number": 27,
+            "componentId": "9b5c4d3e-6f7a-4b8c-ad1e-2f3a4b5c6d7e",
+            "componentSlug": "capacitor",
+            "comment": "Ёмкость: 1, Корпус: 0603, Напряжение: 25, Диэлектрик: X7R"
+        },
+        {
+            "bomnetId": "b10c0a79-3fd5-461a-a830-9cc19aaf5533",
+            "number": 28,
+            "componentId": "7109c996-7ff1-4216-bdd8-05768e0b659a",
+            "componentSlug": "resistor",
+            "comment": "Номинал: 10, Мощность: 0.1, Допуск: ±1, Корпус: 0603"
+        },
+        {
+            "bomnetId": "1fdcd45a-76d6-4812-a093-2c64301f6baf",
+            "number": 29,
+            "componentId": "c4b1e8a2-7d3f-4f9a-8b62-1e5c9a0d3f47",
+            "componentSlug": "switch",
+            "comment": "Тип: Выключатель, Количество полюсов: 1, Количество позиций: 2"
+        },
+        {
+            "bomnetId": "1b35f1e2-c3a9-42cb-99a8-7a408f00c3dd",
+            "number": 30,
+            "componentId": "0cef77bb-9cf9-4236-939f-764c3be98172",
+            "componentSlug": "inductor",
+            "comment": "Индуктивность: 10, Ток насыщения: >300, Корпус: 0603"
+        },
+        {
+            "bomnetId": "7f093bef-88b0-45c4-8016-fe393a027394",
+            "number": 31,
+            "componentId": "8a4b3c2d-5e6f-4a7b-9c0d-1e2f3a4b5c6d",
+            "componentSlug": "crystal",
+            "comment": "Частота: 16, Нагрузка: 12, Точность: 10, Корпус: 3215"
+        },
+        {
+            "bomnetId": "74dd2b82-edb3-4e25-b723-097c7f962100",
+            "number": 32,
+            "componentId": "8f6bd47a-9a66-4e76-8963-f93c956460f9",
+            "componentSlug": "contactpad",
+            "comment": "Тип: PCB"
+        },
+        {
+            "bomnetId": "dba33f6e-5625-4c48-9df1-effa39b3bb51",
+            "number": 33,
+            "componentId": "c774c657-c0af-417a-8a6f-2c2669e3b441",
+            "componentSlug": "contactpad",
+            "comment": "Тип: PCB"
+        },
+        {
+            "bomnetId": "dbbac5df-5d77-4e35-a55f-86ca5425e40e",
+            "number": 34,
+            "componentId": "9d7de75b-2096-48b2-acff-00037ac4c76a",
+            "componentSlug": "contactpad",
+            "comment": "Тип: PCB"
+        },
+        {
+            "bomnetId": "d9eb87f0-4934-4600-9a64-ffb6aad642c3",
+            "number": 35,
+            "componentId": "ddf7e069-a874-4dd5-84a1-ba54fed8e5bb",
+            "componentSlug": "contactpad",
+            "comment": "Тип: PCB"
+        },
+        {
+            "bomnetId": "c5807063-3472-4faa-8a66-5f3ae46cd86c",
+            "number": 36,
+            "componentId": "f685ad8f-6a72-4724-9587-280195475ceb",
+            "componentSlug": "contactpad",
+            "comment": "Тип: PCB"
+        },
+        {
+            "bomnetId": "6ab9cd43-9b2e-4c19-b47f-08cb161bfe38",
+            "number": 37,
+            "componentId": "403d8212-f128-41f2-883f-c9a4c4a62714",
+            "componentSlug": "contactpad",
+            "comment": "Тип: RST_N"
+        },
+        {
+            "bomnetId": "d2ba2577-0766-4f84-b5f5-fa3feb7c945f",
+            "number": 38,
+            "componentId": "cb24b81e-da97-4d35-b598-f47787ec8fbb",
+            "componentSlug": "contactpad",
+            "comment": "Тип: PCB"
+        }
+    ]
+}

@@ -3,6 +3,12 @@
   "class": "Inductor",
   "displayName": "Индуктивность",
   "refPrefix": "L",
+
+    "portsTemplate": [
+    { "name": "Pin1", "description": "Terminal 1" },
+    { "name": "Pin2", "description": "Terminal 2" }
+  ],
+
   "mainProperties": [
     { "key": "inductance",  "type": "number", "unit": "мкГн", "mandatory": true, "description": "Номинальная индуктивность (допускаются нГн, мГн — единица указывается в unit)" },
     { "key": "current_rated", "type": "number", "unit": "А",  "mandatory": true, "description": "Номинальный ток" },

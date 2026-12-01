@@ -55,6 +55,10 @@ class ComponentsWindow : ProjectAware {
     private val componentDescField = TextField()
     private val refPrefixField = TextField()
     private val refDesField = TextField()
+    private val kindComboBox = ComboBox<String>().apply {
+        items.setAll("base", "instance")
+        value = "base"
+    }
 
     // Поля файла компонента
     private val fileNameLabel = Label()
@@ -208,21 +212,24 @@ class ComponentsWindow : ProjectAware {
         grid.vgap = 8.0
         grid.padding = Insets(10.0)
         val classLabel = Label(I18n.tr("components.label.class"))
+        val kindLabel = Label(I18n.tr("components.label.kind") ?: "Стадия")
         val nameLabel = Label(I18n.tr("components.label.name"))
         val descLabel = Label(I18n.tr("components.label.description"))
         val refPrefixLabel = Label(I18n.tr("components.label.ref.prefix"))
         val refDesLabel = Label(I18n.tr("components.label.ref.des"))
         GridPane.setConstraints(classLabel, 0, 0)
         GridPane.setConstraints(componentClassLabel, 1, 0)
-        GridPane.setConstraints(nameLabel, 0, 1)
-        GridPane.setConstraints(componentNameField, 1, 1)
-        GridPane.setConstraints(descLabel, 0, 2)
-        GridPane.setConstraints(componentDescField, 1, 2)
-        GridPane.setConstraints(refPrefixLabel, 0, 3)
-        GridPane.setConstraints(refPrefixField, 1, 3)
-        GridPane.setConstraints(refDesLabel, 0, 4)
-        GridPane.setConstraints(refDesField, 1, 4)
-        grid.children.setAll(classLabel, componentClassLabel, nameLabel, componentNameField, descLabel, componentDescField, refPrefixLabel, refPrefixField, refDesLabel, refDesField)
+        GridPane.setConstraints(kindLabel, 0, 1)
+        GridPane.setConstraints(kindComboBox, 1, 1)
+        GridPane.setConstraints(nameLabel, 0, 2)
+        GridPane.setConstraints(componentNameField, 1, 2)
+        GridPane.setConstraints(descLabel, 0, 3)
+        GridPane.setConstraints(componentDescField, 1, 3)
+        GridPane.setConstraints(refPrefixLabel, 0, 4)
+        GridPane.setConstraints(refPrefixField, 1, 4)
+        GridPane.setConstraints(refDesLabel, 0, 5)
+        GridPane.setConstraints(refDesField, 1, 5)
+        grid.children.setAll(classLabel, componentClassLabel, kindLabel, kindComboBox, nameLabel, componentNameField, descLabel, componentDescField, refPrefixLabel, refPrefixField, refDesLabel, refDesField)
         val buttonBar =
             HBox(10.0, componentSaveButton, componentDuplicateButton, componentDeleteButton, componentRevertButton).apply {
                 alignment = Pos.CENTER_LEFT
@@ -468,6 +475,7 @@ class ComponentsWindow : ProjectAware {
         listOf(
             componentNameField.textProperty(), componentDescField.textProperty(),
             refPrefixField.textProperty(), refDesField.textProperty(),
+            kindComboBox.valueProperty(),
         ).forEach { it.addListener { _, _, _ -> markDirty() } }
     }
 
@@ -506,6 +514,7 @@ class ComponentsWindow : ProjectAware {
                             description = description,
                             refPrefix = refPrefix,
                             refDes = refDes,
+                            kind = kindComboBox.value ?: "base",
                             ports = portList.toList(),
                             mainProperties = mainPropertyList.toList(),
                             extraProperties = extraPropertyList.toList(),
@@ -529,10 +538,11 @@ class ComponentsWindow : ProjectAware {
                         val dir = paths.projectDir
                         val bomDoc = BomRepository.load(paths)
                         isUsedInBom = bomDoc.items.any { it.componentSlug == originalSlug }
+                        val kindValue = kindComboBox.value ?: "base"
                         if (originalSlug != null) {
-                            newSlug = ComponentRepository.saveComponent(dir, originalSlug, name, description, refPrefix, refDes, componentClassValue, portList.toList(), mainPropertyList.toList(), extraPropertyList.toList())
+                            newSlug = ComponentRepository.saveComponent(dir, originalSlug, name, description, refPrefix, refDes, componentClassValue, kindValue, portList.toList(), mainPropertyList.toList(), extraPropertyList.toList())
                         } else {
-                            newSlug = ComponentRepository.createComponent(dir, name, description, refPrefix, refDes, componentClassValue, portList.toList(), mainPropertyList.toList(), extraPropertyList.toList())
+                            newSlug = ComponentRepository.createComponent(dir, name, description, refPrefix, refDes, componentClassValue, kindValue, portList.toList(), mainPropertyList.toList(), extraPropertyList.toList())
                         }
                     }
                     return Pair(newSlug ?: "", isUsedInBom)
@@ -689,6 +699,9 @@ class ComponentsWindow : ProjectAware {
                     portList.setAll(component.ports)
                     mainPropertyList.setAll(component.mainProperties)
                     extraPropertyList.setAll(component.extraProperties)
+                    if (component.kind.isNotBlank()) {
+                        kindComboBox.value = component.kind
+                    }
                     isDirty = false
                     logger.info("Component loaded, ports: ${component.ports.size}, mainProps: ${component.mainProperties.size}, extraProps: ${component.extraProperties.size}")
 

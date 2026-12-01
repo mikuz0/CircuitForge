@@ -1,0 +1,203 @@
+{
+    "schemaVersion": 1,
+    "nets": [
+        {
+            "name": "Antenna",
+            "connections": [
+                {
+                    "refDes": "L2",
+                    "pinNumber": "2"
+                },
+                {
+                    "refDes": "C7",
+                    "pinNumber": "1"
+                },
+                {
+                    "refDes": "E1",
+                    "pinNumber": "1"
+                }
+            ]
+        },
+        {
+            "name": "GND",
+            "connections": [
+                {
+                    "refDes": "C7",
+                    "pinNumber": "2"
+                },
+                {
+                    "refDes": "E1",
+                    "pinNumber": "2"
+                },
+                {
+                    "refDes": "C5",
+                    "pinNumber": "2"
+                },
+                {
+                    "refDes": "C4",
+                    "pinNumber": "2"
+                },
+                {
+                    "refDes": "C1",
+                    "pinNumber": "2"
+                },
+                {
+                    "refDes": "C9",
+                    "pinNumber": "2"
+                },
+                {
+                    "refDes": "C18",
+                    "pinNumber": "1"
+                }
+            ],
+            "labelMode": true
+        },
+        {
+            "name": "RF2con",
+            "connections": [
+                {
+                    "refDes": "L2",
+                    "pinNumber": "1"
+                },
+                {
+                    "refDes": "C5",
+                    "pinNumber": "1"
+                },
+                {
+                    "refDes": "R3",
+                    "pinNumber": "1"
+                }
+            ]
+        },
+        {
+            "name": "RF1con",
+            "connections": [
+                {
+                    "refDes": "R3",
+                    "pinNumber": "2"
+                },
+                {
+                    "refDes": "C4",
+                    "pinNumber": "1"
+                },
+                {
+                    "refDes": "L1",
+                    "pinNumber": "2"
+                }
+            ]
+        },
+        {
+            "name": "RF",
+            "connections": [
+                {
+                    "refDes": "L1",
+                    "pinNumber": "1"
+                },
+                {
+                    "refDes": "C1",
+                    "pinNumber": "1"
+                }
+            ]
+        },
+        {
+            "name": "VDD_RF",
+            "connections": [
+                {
+                    "refDes": "C9",
+                    "pinNumber": "1"
+                },
+                {
+                    "refDes": "U1",
+                    "pinNumber": "23"
+                }
+            ]
+        },
+        {
+            "name": "RST_N",
+            "connections": [
+                {
+                    "refDes": "U1",
+                    "pinNumber": "22"
+                },
+                {
+                    "refDes": "XT7",
+                    "pinNumber": "1"
+                }
+            ]
+        },
+        {
+            "name": "VDDDEC",
+            "connections": [
+                {
+                    "refDes": "U1",
+                    "pinNumber": "5"
+                },
+                {
+                    "refDes": "C18",
+                    "pinNumber": "2"
+                }
+            ]
+        },
+        {
+            "name": "GPIO33",
+            "connections": [
+                {
+                    "refDes": "U1",
+                    "pinNumber": "31"
+                },
+                {
+                    "refDes": "R5",
+                    "pinNumber": "2"
+                }
+            ]
+        },
+        {
+            "name": "GPIO34",
+            "connections": [
+                {
+                    "refDes": "U1",
+                    "pinNumber": "32"
+                },
+                {
+                    "refDes": "R4",
+                    "pinNumber": "2"
+                }
+            ]
+        },
+        {
+            "name": "CHT8320_VDD",
+            "connections": [
+                {
+                    "refDes": "R4",
+                    "pinNumber": "1"
+                },
+                {
+                    "refDes": "R5",
+                    "pinNumber": "1"
+                },
+                {
+                    "refDes": "U1",
+                    "pinNumber": "1"
+                }
+            ]
+        },
+        {
+            "name": "XC1",
+            "connections": [
+                {
+                    "refDes": "U1",
+                    "pinNumber": "16"
+                }
+            ]
+        },
+        {
+            "name": "XC2",
+            "connections": [
+                {
+                    "refDes": "U1",
+                    "pinNumber": "17"
+                }
+            ]
+        }
+    ]
+}

@@ -3,20 +3,38 @@
   "class": "Resistor",
   "displayName": "Резистор",
   "refPrefix": "R",
+
+  "portsTemplate": [
+    { "name": "Pin1", "description": "Terminal 1" },
+    { "name": "Pin2", "description": "Terminal 2" }
+  ],
+
   "mainProperties": [
-    { "key": "resistance", "type": "number", "unit": "Ом", "mandatory": true, "description": "Номинальное сопротивление (допускаются кОм, МОм — единица указывается в unit)" },
-    { "key": "power",      "type": "number", "unit": "Вт", "mandatory": true, "description": "Номинальная рассеиваемая мощность" },
-    { "key": "package",    "type": "string", "unit": "",   "mandatory": true, "description": "Типоразмер корпуса" }
+    { "key": "resistance", "type": "number", "unit": "Ом", "mandatory": true,
+      "description": "Номинальное сопротивление (допускаются кОм, МОм — единица указывается в unit)" },
+    { "key": "power",      "type": "number", "unit": "Вт", "mandatory": true,
+      "description": "Номинальная рассеиваемая мощность" },
+    { "key": "package",    "type": "string", "unit": "",  "mandatory": true,
+      "description": "Типоразмер корпуса" }
   ],
+
   "extraProperties": [
-    { "key": "tolerance", "type": "tolerance", "unit": "%",       "mandatory": false, "description": "Допуск сопротивления" },
-    { "key": "TCR",       "type": "number",    "unit": "ppm/°C", "mandatory": false, "description": "Температурный коэффициент сопротивления" }
+    { "key": "tolerance", "type": "tolerance", "unit": "%",       "mandatory": false,
+      "description": "Допуск сопротивления" },
+    { "key": "TCR",       "type": "number",    "unit": "ppm/°C", "mandatory": false,
+      "description": "Температурный коэффициент сопротивления" }
   ],
+
   "overrides": {
     "T_j_min": { "applicability": "not_applicable" },
     "T_j_max": { "applicability": "not_applicable" }
   },
+
   "derived": {
-    "V_working": { "formula": "sqrt(power * resistance)", "unit": "В", "description": "Максимальное рабочее напряжение, вычисляется; в файле не хранится" }
+    "V_working": {
+      "formula": "sqrt(power * resistance)",
+      "unit": "В",
+      "description": "Максимальное рабочее напряжение, вычисляется; в файле не хранится"
+    }
   }
 }
