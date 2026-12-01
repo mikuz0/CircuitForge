@@ -50,8 +50,8 @@ class ComponentsWindow : ProjectAware {
     private val mainPropertyTable = TableView<Property>()
     private val extraPropertyTable = TableView<Property>()
 
-    // Map section ("main"/"extra") -> Set of property keys with warnings
-    private val warningMarkers = mutableMapOf<String, MutableSet<String>>()
+    // Map section ("main"/"extra") -> Map of propertyKey -> Severity
+    private val validationMarkers = mutableMapOf<String, MutableMap<String, Severity>>()
 
     // Поля формы компонента
     private val componentClassLabel = Label()
@@ -410,9 +410,24 @@ class ComponentsWindow : ProjectAware {
                                 if (empty || item == null) return
                                 val rowIndex = indexProperty().value
                                 val prop = table.items[rowIndex]
-                                if (prop != null && warningMarkers[section]?.contains(prop.key) == true) {
-                                    text = "⚠"
-                                    style = "-fx-background-color: #fff3cd; -fx-text-fill: #856404;"
+                                if (prop != null) {
+                                    val severity =
+                                        when (section) {
+                                            "main" -> validationMarkers["main"]?.get(prop.key)
+                                            "extra" -> validationMarkers["extra"]?.get(prop.key)
+                                            else -> null
+                                        }
+                                    severity?.let { sev ->
+                                        if (sev == Severity.ERROR) {
+                                            // ERROR: red background with 🔴
+                                            text = "🔴"
+                                            style = "-fx-background-color: #f8d7da; -fx-text-fill: #842029;"
+                                        } else {
+                                            // WARNING: yellow background with ⚠
+                                            text = "⚠"
+                                            style = "-fx-background-color: #fff3cd; -fx-text-fill: #856404;"
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -814,29 +829,39 @@ class ComponentsWindow : ProjectAware {
      * Вызывается при загрузке нового компонента или очистке формы.
      */
     private fun clearWarningMarkers() {
-        warningMarkers.clear()
+        validationMarkers.clear()
         mainPropertyTable.refresh()
         extraPropertyTable.refresh()
     }
 
     /**
      * Показывает визуальные маркеры предупреждений в таблицах свойств.
-     * НЕ блокирует работу — только подсвечивает строки с ⚠.
-     * ERROR-уровень НЕ показывается здесь (он блокирует сохранение через showValidationErrors).
+     * НЕ блокирует работу — только подсвечивает строки с ⚠ (warning) или 🔴 (error).
+     * ERROR-уровень также показывает popup и блокирует сохранение.
      */
     private fun showValidationWarnings(result: ValidationResult) {
         val warningIssues = result.issues.filter { it.severity == Severity.WARNING }
+        val errorIssues = result.issues.filter { it.severity == Severity.ERROR }
 
-        if (warningIssues.isEmpty()) return
-
-        // Group warnings by section
+        // Process warnings
         warningIssues.forEach { issue ->
             val section = issue.section
             val key = issue.propertyKey
-            if (section in warningMarkers) {
-                warningMarkers[section]!!.add(key)
+            if (section in validationMarkers) {
+                validationMarkers[section]!![key] = Severity.WARNING
             } else {
-                warningMarkers[section] = mutableSetOf(key)
+                validationMarkers[section] = mutableMapOf(key to Severity.WARNING)
+            }
+        }
+
+        // Process errors
+        errorIssues.forEach { issue ->
+            val section = issue.section
+            val key = issue.propertyKey
+            if (section in validationMarkers) {
+                validationMarkers[section]!![key] = Severity.ERROR
+            } else {
+                validationMarkers[section] = mutableMapOf(key to Severity.ERROR)
             }
         }
 
