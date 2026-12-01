@@ -13,6 +13,7 @@ import javafx.scene.layout.HBox
 import javafx.scene.layout.Priority
 import javafx.scene.layout.VBox
 import javafx.stage.Stage
+import javafx.util.Callback
 import org.slf4j.LoggerFactory
 import ru.circuitforge.i18n.I18n
 import ru.circuitforge.project.*
@@ -48,6 +49,9 @@ class ComponentsWindow : ProjectAware {
     private val portTable = TableView<Port>()
     private val mainPropertyTable = TableView<Property>()
     private val extraPropertyTable = TableView<Property>()
+
+    // Map section ("main"/"extra") -> Set of property keys with warnings
+    private val warningMarkers = mutableMapOf<String, MutableSet<String>>()
 
     // Поля формы компонента
     private val componentClassLabel = Label()
@@ -94,8 +98,8 @@ class ComponentsWindow : ProjectAware {
         stage.title = I18n.tr("components.window.title")
         setupComponentTable()
         setupPortTable()
-        setupPropertyTable(mainPropertyTable, mainPropertyList)
-        setupPropertyTable(extraPropertyTable, extraPropertyList)
+        setupPropertyTable(mainPropertyTable, mainPropertyList, "main")
+        setupPropertyTable(extraPropertyTable, extraPropertyList, "extra")
         setupEventHandlers()
         stage.scene = Scene(createRoot(), 1100.0, 750.0)
     }
@@ -380,8 +384,40 @@ class ComponentsWindow : ProjectAware {
     private fun setupPropertyTable(
         table: TableView<Property>,
         list: ObservableList<Property>,
+        section: String,
     ) {
         table.isEditable = true
+        // Warning indicator column (first column, narrow, non-editable)
+        val warningCol =
+            TableColumn<Property, String>("⚠").apply {
+                isResizable = false
+                prefWidth = 25.0
+                minWidth = 25.0
+                maxWidth = 25.0
+                setCellValueFactory { javafx.beans.property.SimpleStringProperty("") }
+                @Suppress("UNCHECKED_CAST")
+                cellFactory =
+                    javafx.util.Callback<TableColumn<Property, String>, TableCell<Property, String>> {
+                            _: TableColumn<Property, String> ->
+                        object : TableCell<Property, String>() {
+                            override fun updateItem(
+                                item: String?,
+                                empty: Boolean,
+                            ) {
+                                super.updateItem(item, empty)
+                                text = null
+                                style = ""
+                                if (empty || item == null) return
+                                val rowIndex = indexProperty().value
+                                val prop = table.items[rowIndex]
+                                if (prop != null && warningMarkers[section]?.contains(prop.key) == true) {
+                                    text = "⚠"
+                                    style = "-fx-background-color: #fff3cd; -fx-text-fill: #856404;"
+                                }
+                            }
+                        }
+                    }
+            }
         val keyCol =
             TableColumn<Property, String>(I18n.tr("components.label.property.key")).apply {
                 isEditable = true
@@ -457,7 +493,7 @@ class ComponentsWindow : ProjectAware {
                     }
                 }
             }
-        table.columns.setAll(keyCol, descCol, valueCol, unitCol)
+        table.columns.setAll(warningCol, keyCol, descCol, valueCol, unitCol)
         table.items = list
     }
 
@@ -557,6 +593,7 @@ class ComponentsWindow : ProjectAware {
                     portList.clear()
                     mainPropertyList.clear()
                     extraPropertyList.clear()
+                    clearWarningMarkers()
                     if (usedInBom) {
                         val alert = Alert(Alert.AlertType.WARNING)
                         alert.title = "Внимание"
@@ -615,6 +652,7 @@ class ComponentsWindow : ProjectAware {
             mainPropertyList.clear()
             extraPropertyList.clear()
             clearComponentForm()
+            clearWarningMarkers()
             logger.info("Component deleted: ${selected.name}")
         }
         task.setOnFailed {
@@ -696,6 +734,9 @@ class ComponentsWindow : ProjectAware {
             logger.info("Loading component: ${summary.slug} from $compPath")
             if (Files.exists(compPath)) {
                 try {
+                    // Clear old warning markers before loading new component
+                    clearWarningMarkers()
+
                     val component = ComponentRepository.load(compPath)
                     portList.setAll(component.ports)
                     mainPropertyList.setAll(component.mainProperties)
@@ -768,21 +809,40 @@ class ComponentsWindow : ProjectAware {
         isDirty = true
     }
 
+    /**
+     * Очищает все визуальные маркеры предупреждений.
+     * Вызывается при загрузке нового компонента или очистке формы.
+     */
+    private fun clearWarningMarkers() {
+        warningMarkers.clear()
+        mainPropertyTable.refresh()
+        extraPropertyTable.refresh()
+    }
+
+    /**
+     * Показывает визуальные маркеры предупреждений в таблицах свойств.
+     * НЕ блокирует работу — только подсвечивает строки с ⚠.
+     * ERROR-уровень НЕ показывается здесь (он блокирует сохранение через showValidationErrors).
+     */
     private fun showValidationWarnings(result: ValidationResult) {
-        val errorIssues = result.issues.filter { it.severity == Severity.ERROR }
         val warningIssues = result.issues.filter { it.severity == Severity.WARNING }
 
-        if (errorIssues.isNotEmpty()) {
-            val msg = errorIssues.joinToString("\n") { "- ${it.message}" }
-            UiUtils.errorAlert(I18n.tr("common.alert.error"), "Ошибка валидации компонента:\n$msg")
-        } else if (warningIssues.isNotEmpty()) {
-            val alert = Alert(Alert.AlertType.WARNING)
-            alert.title = I18n.tr("common.alert.confirm")
-            alert.headerText = "Предупреждения валидации компонента"
-            val msg = warningIssues.joinToString("\n") { "- ${it.message}" }
-            alert.contentText = msg
-            alert.showAndWait()
+        if (warningIssues.isEmpty()) return
+
+        // Group warnings by section
+        warningIssues.forEach { issue ->
+            val section = issue.section
+            val key = issue.propertyKey
+            if (section in warningMarkers) {
+                warningMarkers[section]!!.add(key)
+            } else {
+                warningMarkers[section] = mutableSetOf(key)
+            }
         }
+
+        // Refresh tables to show markers
+        mainPropertyTable.refresh()
+        extraPropertyTable.refresh()
     }
 
     private fun showValidationErrors(result: ValidationResult) {
