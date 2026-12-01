@@ -53,6 +53,13 @@ class ComponentsWindow : ProjectAware {
     // Map section ("main"/"extra") -> Map of propertyKey -> Severity
     private val validationMarkers = mutableMapOf<String, MutableMap<String, Severity>>()
 
+    // Validation status label in filePanel
+    private val validationStatusLabel =
+        Label().apply {
+            isVisible = false
+            style = "-fx-font-size: 13px; -fx-font-weight: bold; -fx-padding: 5 0 0 0;"
+        }
+
     // Поля формы компонента
     private val componentClassLabel = Label()
     private val componentNameField = TextField()
@@ -253,6 +260,7 @@ class ComponentsWindow : ProjectAware {
                 fileNameLabel,
                 fileNameField,
                 renameButton,
+                validationStatusLabel,
             ).apply {
                 padding = Insets(10.0)
                 minWidth = 250.0
@@ -832,6 +840,7 @@ class ComponentsWindow : ProjectAware {
         validationMarkers.clear()
         mainPropertyTable.refresh()
         extraPropertyTable.refresh()
+        updateValidationStatus()
     }
 
     /**
@@ -868,12 +877,52 @@ class ComponentsWindow : ProjectAware {
         // Refresh tables to show markers
         mainPropertyTable.refresh()
         extraPropertyTable.refresh()
+
+        // Update status bar in filePanel
+        updateValidationStatus()
     }
 
     private fun showValidationErrors(result: ValidationResult) {
         val errorIssues = result.issues.filter { it.severity == Severity.ERROR }
         val msg = errorIssues.joinToString("\n") { "- ${it.message}" }
         UiUtils.errorAlert(I18n.tr("common.alert.error"), "Компонент не проходит валидацию:\n$msg")
+    }
+
+    /**
+     * Обновляет визуальный индикатор статуса валидации в filePanel.
+     * Показывает количество предупреждений и ошибок.
+     */
+    private fun updateValidationStatus() {
+        val warningCount =
+            validationMarkers.values
+                .flatMap { it.values }
+                .count { it == Severity.WARNING }
+        val errorCount =
+            validationMarkers.values
+                .flatMap { it.values }
+                .count { it == Severity.ERROR }
+
+        if (warningCount == 0 && errorCount == 0) {
+            validationStatusLabel.isVisible = false
+            validationStatusLabel.text = ""
+        } else {
+            validationStatusLabel.isVisible = true
+            val parts = mutableListOf<String>()
+            if (errorCount > 0) {
+                parts.add("\uD83D\uDD34 $errorCount")
+            }
+            if (warningCount > 0) {
+                parts.add("\u26A0 $warningCount")
+            }
+            validationStatusLabel.text = parts.joinToString("  ")
+            validationStatusLabel.style = "-fx-font-size: 13px; -fx-font-weight: bold; -fx-padding: 5 0 0 0;"
+
+            if (errorCount > 0) {
+                validationStatusLabel.style += " -fx-text-fill: #842029;"
+            } else {
+                validationStatusLabel.style += " -fx-text-fill: #856404;"
+            }
+        }
     }
 
     override fun showWindow() = stage.show()
