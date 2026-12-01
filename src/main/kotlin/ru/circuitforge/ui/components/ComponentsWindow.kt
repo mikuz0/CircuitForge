@@ -57,7 +57,7 @@ class ComponentsWindow : ProjectAware {
     private val validationStatusLabel =
         Label().apply {
             isVisible = false
-            style = "-fx-font-size: 13px; -fx-font-weight: bold; -fx-padding: 5 0 0 0;"
+            style = "-fx-font-size: 15px; -fx-font-weight: bold; -fx-padding: 10 0 0 0;"
         }
 
     // Поля формы компонента
@@ -914,8 +914,9 @@ class ComponentsWindow : ProjectAware {
             if (warningCount > 0) {
                 parts.add("\u26A0 $warningCount")
             }
-            validationStatusLabel.text = parts.joinToString("  ")
-            validationStatusLabel.style = "-fx-font-size: 13px; -fx-font-weight: bold; -fx-padding: 5 0 0 0;"
+            val countText = parts.joinToString("  ")
+            validationStatusLabel.text = "\u26A1 Валидация: $countText"
+            validationStatusLabel.style = "-fx-font-size: 15px; -fx-font-weight: bold; -fx-padding: 10 0 0 0;"
 
             if (errorCount > 0) {
                 validationStatusLabel.style += " -fx-text-fill: #842029;"
