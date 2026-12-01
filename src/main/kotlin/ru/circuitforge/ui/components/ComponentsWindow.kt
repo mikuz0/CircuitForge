@@ -427,8 +427,8 @@ class ComponentsWindow : ProjectAware {
                                         }
                                     severity?.let { sev ->
                                         if (sev == Severity.ERROR) {
-                                            // ERROR: red background with 🔴
-                                            text = "🔴"
+                                            // ERROR: red background with ✖
+                                            text = "✖"
                                             style = "-fx-background-color: #f8d7da; -fx-text-fill: #842029;"
                                         } else {
                                             // WARNING: yellow background with ⚠
@@ -909,7 +909,7 @@ class ComponentsWindow : ProjectAware {
             validationStatusLabel.isVisible = true
             val parts = mutableListOf<String>()
             if (errorCount > 0) {
-                parts.add("\uD83D\uDD34 $errorCount")
+                parts.add("✖ $errorCount")
             }
             if (warningCount > 0) {
                 parts.add("\u26A0 $warningCount")
