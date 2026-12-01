@@ -55,10 +55,11 @@ class ComponentsWindow : ProjectAware {
     private val componentDescField = TextField()
     private val refPrefixField = TextField()
     private val refDesField = TextField()
-    private val kindComboBox = ComboBox<String>().apply {
-        items.setAll("base", "instance")
-        value = "base"
-    }
+    private val kindComboBox =
+        ComboBox<String>().apply {
+            items.setAll("base", "instance")
+            value = "base"
+        }
 
     // Поля файла компонента
     private val fileNameLabel = Label()

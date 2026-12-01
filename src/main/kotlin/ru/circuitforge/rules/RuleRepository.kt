@@ -66,13 +66,15 @@ object RuleRepository {
                 is RuleLoadError.NotApplicableInCommon,
                 is RuleLoadError.OverrideUnknownProperty,
                 is RuleLoadError.SchemaVersionMismatch,
-                is RuleLoadError.ClassMismatch -> {
+                is RuleLoadError.ClassMismatch,
+                -> {
                     logger.error("FATAL rule load error: $error")
                     hasFatal = true
                 }
                 is RuleLoadError.EnumWithoutAllowed,
                 is RuleLoadError.AllowedForNonEnum,
-                is RuleLoadError.DuplicateKey -> {
+                is RuleLoadError.DuplicateKey,
+                -> {
                     logger.warn("Rule validation error: $error")
                     hasFatal = true
                 }
@@ -185,7 +187,10 @@ object RuleRepository {
      * Валидирует загруженный бандл правил. Возвращает список ошибок.
      * Вызывается после парсинга, перед возвратом бандла.
      */
-    fun validateRulesBundle(bundle: RulesBundle, source: String = "rules"): List<RuleLoadError> {
+    fun validateRulesBundle(
+        bundle: RulesBundle,
+        source: String = "rules",
+    ): List<RuleLoadError> {
         val errors = mutableListOf<RuleLoadError>()
 
         errors += validateCommon(bundle.common, "common.json")
@@ -198,18 +203,22 @@ object RuleRepository {
         val version = bundle.common.schemaVersion
         bundle.classRules.forEach { (name, classRule) ->
             if (classRule.schemaVersion != version) {
-                errors += RuleLoadError.SchemaVersionMismatch(
-                    "$source/${name}.json",
-                    version,
-                    classRule.schemaVersion,
-                )
+                errors +=
+                    RuleLoadError.SchemaVersionMismatch(
+                        "$source/$name.json",
+                        version,
+                        classRule.schemaVersion,
+                    )
             }
         }
 
         return errors
     }
 
-    private fun validateCommon(common: RuleSchema, fileName: String): List<RuleLoadError> {
+    private fun validateCommon(
+        common: RuleSchema,
+        fileName: String,
+    ): List<RuleLoadError> {
         val errors = mutableListOf<RuleLoadError>()
 
         // Check not_applicable in common properties
@@ -242,21 +251,23 @@ object RuleRepository {
                 // Check that requiredOnKind values are valid
                 fieldPolicy.requiredOnKind.forEach { (kind, severity) ->
                     if (severity !in listOf("ok", "warning", "error")) {
-                        errors += RuleLoadError.MissingField(
-                            fileName,
-                            "documentPolicy.fields.$fieldName.requiredOnKind.$kind",
-                            "invalid severity '$severity'",
-                        )
+                        errors +=
+                            RuleLoadError.MissingField(
+                                fileName,
+                                "documentPolicy.fields.$fieldName.requiredOnKind.$kind",
+                                "invalid severity '$severity'",
+                            )
                     }
                 }
             }
             if (fieldPolicy.default.isNotBlank() && fieldPolicy.allowed.isNotEmpty()) {
                 if (fieldPolicy.default !in fieldPolicy.allowed) {
-                    errors += RuleLoadError.MissingField(
-                        fileName,
-                        "documentPolicy.fields.$fieldName.default",
-                        "value '${fieldPolicy.default}' not in allowed: ${fieldPolicy.allowed}",
-                    )
+                    errors +=
+                        RuleLoadError.MissingField(
+                            fileName,
+                            "documentPolicy.fields.$fieldName.default",
+                            "value '${fieldPolicy.default}' not in allowed: ${fieldPolicy.allowed}",
+                        )
                 }
             }
         }

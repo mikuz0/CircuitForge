@@ -10,14 +10,23 @@ import kotlinx.serialization.json.*
  */
 sealed class RuleLoadError {
     data class UnknownKey(val file: String, val key: String) : RuleLoadError()
+
     data class MissingField(val file: String, val field: String, val reason: String) : RuleLoadError()
+
     data class InvalidCrossCheck(val file: String, val index: Int, val reason: String) : RuleLoadError()
+
     data class DuplicateKey(val file: String, val key: String) : RuleLoadError()
+
     data class EnumWithoutAllowed(val file: String, val key: String) : RuleLoadError()
+
     data class AllowedForNonEnum(val file: String, val key: String) : RuleLoadError()
+
     data class NotApplicableInCommon(val file: String, val key: String) : RuleLoadError()
+
     data class OverrideUnknownProperty(val file: String, val classRule: String, val key: String) : RuleLoadError()
+
     data class SchemaVersionMismatch(val file: String, val expected: Int, val actual: Int) : RuleLoadError()
+
     data class ClassMismatch(val file: String, val fileName: String, val classValue: String) : RuleLoadError()
 }
 
@@ -46,6 +55,7 @@ data class RuleSchema(
 @Serializable(CrossCheckRuleOrStringSerializer::class)
 sealed class CrossCheckRuleOrString {
     data class Structured(val rule: CrossCheckRule) : CrossCheckRuleOrString()
+
     data class Legacy(val text: String) : CrossCheckRuleOrString()
 
     fun toCrossCheckRule(): CrossCheckRule? =
@@ -59,7 +69,10 @@ object CrossCheckRuleOrStringSerializer : KSerializer<CrossCheckRuleOrString> {
     override val descriptor: SerialDescriptor =
         PrimitiveSerialDescriptor("CrossCheckRuleOrString", PrimitiveKind.STRING)
 
-    override fun serialize(encoder: Encoder, value: CrossCheckRuleOrString) {
+    override fun serialize(
+        encoder: Encoder,
+        value: CrossCheckRuleOrString,
+    ) {
         when (value) {
             is CrossCheckRuleOrString.Structured -> {
                 val json = Json { ignoreUnknownKeys = true }
@@ -70,8 +83,9 @@ object CrossCheckRuleOrStringSerializer : KSerializer<CrossCheckRuleOrString> {
     }
 
     override fun deserialize(decoder: Decoder): CrossCheckRuleOrString {
-        val jsonDecoder = decoder as? JsonDecoder
-            ?: throw SerializationException("CrossCheckRuleOrString can only be decoded by JsonDecoder")
+        val jsonDecoder =
+            decoder as? JsonDecoder
+                ?: throw SerializationException("CrossCheckRuleOrString can only be decoded by JsonDecoder")
         val element = jsonDecoder.decodeJsonElement()
         return when (element) {
             is JsonObject -> {

@@ -545,7 +545,7 @@ object ComponentValidator {
                 issues.add(
                     ValidationIssue(
                         keyStr, section, Severity.ERROR,
-                        "Описание не соответствует правилу для '$keyStr': получено '${actualDesc}', ожидается '${expectedDesc}'",
+                        "Описание не соответствует правилу для '$keyStr': получено '$actualDesc', ожидается '$expectedDesc'",
                     ),
                 )
             }
@@ -611,13 +611,14 @@ object ComponentValidator {
             // Skip if not parseable as number (e.g., range)
             if (leftVal == null || rightVal == null) return@forEach
 
-            val violated = when (check.op) {
-                "<=" -> leftVal > rightVal
-                "<"  -> leftVal >= rightVal
-                ">=" -> leftVal < rightVal
-                ">"  -> leftVal <= rightVal
-                else -> false
-            }
+            val violated =
+                when (check.op) {
+                    "<=" -> leftVal > rightVal
+                    "<" -> leftVal >= rightVal
+                    ">=" -> leftVal < rightVal
+                    ">" -> leftVal <= rightVal
+                    else -> false
+                }
             if (violated) {
                 issues.add(
                     ValidationIssue(
@@ -629,7 +630,11 @@ object ComponentValidator {
         }
     }
 
-    private fun isPropertyApplicable(component: Component, resolvedCommon: ResolvedCommon, key: String): Boolean {
+    private fun isPropertyApplicable(
+        component: Component,
+        resolvedCommon: ResolvedCommon,
+        key: String,
+    ): Boolean {
         val propRule = resolvedCommon.properties[key]
         return propRule?.applicability == Applicability.APPLICABLE
     }
@@ -638,7 +643,10 @@ object ComponentValidator {
     // Absent value helpers
     // ============================================================
 
-    private fun isAbsentValue(value: String, config: AbsentValuesConfig): Boolean {
+    private fun isAbsentValue(
+        value: String,
+        config: AbsentValuesConfig,
+    ): Boolean {
         val trimmed = if (config.match.trim) value.trim() else value
         return config.literals.any { lit ->
             val match = if (config.match.caseSensitive) trimmed == lit.literal else trimmed.equals(lit.literal, ignoreCase = true)
@@ -646,7 +654,10 @@ object ComponentValidator {
         }
     }
 
-    private fun getAbsentTreatment(value: String, config: AbsentValuesConfig): AbsentValueLiteral? {
+    private fun getAbsentTreatment(
+        value: String,
+        config: AbsentValuesConfig,
+    ): AbsentValueLiteral? {
         val trimmed = if (config.match.trim) value.trim() else value
         return config.literals.find { lit ->
             val match = if (config.match.caseSensitive) trimmed == lit.literal else trimmed.equals(lit.literal, ignoreCase = true)

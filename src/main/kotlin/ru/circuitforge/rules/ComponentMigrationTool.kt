@@ -3,7 +3,6 @@ package ru.circuitforge.rules
 import kotlinx.serialization.json.Json
 import org.slf4j.LoggerFactory
 import ru.circuitforge.project.Component
-import ru.circuitforge.project.Port
 import ru.circuitforge.project.Property
 import java.nio.file.Files
 import java.nio.file.Path
@@ -19,7 +18,11 @@ import java.nio.file.Path
  */
 object ComponentMigrationTool {
     private val logger = LoggerFactory.getLogger(ComponentMigrationTool::class.java)
-    private val json = Json { ignoreUnknownKeys = true; prettyPrint = true }
+    private val json =
+        Json {
+            ignoreUnknownKeys = true
+            prettyPrint = true
+        }
 
     /**
      * Результат dry-run — список изменений, которые будут применены.
@@ -95,8 +98,9 @@ object ComponentMigrationTool {
         rules: RulesBundle,
         slug: String,
     ): MigrationChange {
-        val classRule = rules.getClassRule(component.componentClass)
-            ?: return MigrationChange(slug, emptyList(), emptyList())
+        val classRule =
+            rules.getClassRule(component.componentClass)
+                ?: return MigrationChange(slug, emptyList(), emptyList())
 
         val resolvedCommon = RuleRepository.resolveCommonForClass(rules.common, classRule)
         val merged = buildMerged(classRule, resolvedCommon)
@@ -140,8 +144,9 @@ object ComponentMigrationTool {
         component: Component,
         rules: RulesBundle,
     ): Component {
-        val classRule = rules.getClassRule(component.componentClass)
-            ?: return component
+        val classRule =
+            rules.getClassRule(component.componentClass)
+                ?: return component
 
         val resolvedCommon = RuleRepository.resolveCommonForClass(rules.common, classRule)
         val merged = buildMerged(classRule, resolvedCommon)
@@ -154,54 +159,60 @@ object ComponentMigrationTool {
         // Add missing main properties
         merged.filter { it.value.section == "mainProperties" }.forEach { (key, propRule) ->
             if (updatedMain.none { it.key == key }) {
-                updatedMain.add(Property(
-                    key = key,
-                    description = propRule.description,
-                    value = absentLiteral,
-                    unit = propRule.unit,
-                ))
+                updatedMain.add(
+                    Property(
+                        key = key,
+                        description = propRule.description,
+                        value = absentLiteral,
+                        unit = propRule.unit,
+                    ),
+                )
             }
         }
 
         // Add missing extra properties
         merged.filter { it.value.section == "extraProperties" }.forEach { (key, propRule) ->
             if (updatedExtra.none { it.key == key }) {
-                updatedExtra.add(Property(
-                    key = key,
-                    description = propRule.description,
-                    value = absentLiteral,
-                    unit = propRule.unit,
-                ))
+                updatedExtra.add(
+                    Property(
+                        key = key,
+                        description = propRule.description,
+                        value = absentLiteral,
+                        unit = propRule.unit,
+                    ),
+                )
             }
         }
 
         // Fix descriptions where missing
-        updatedMain = updatedMain.map { prop ->
-            if (prop.description.isBlank()) {
-                val rule = merged[prop.key]
-                if (rule != null && rule.description.isNotEmpty()) {
-                    prop.copy(description = rule.description)
+        updatedMain =
+            updatedMain.map { prop ->
+                if (prop.description.isBlank()) {
+                    val rule = merged[prop.key]
+                    if (rule != null && rule.description.isNotEmpty()) {
+                        prop.copy(description = rule.description)
+                    } else {
+                        prop
+                    }
                 } else {
                     prop
                 }
-            } else {
-                prop
-            }
-        }.toMutableList()
+            }.toMutableList()
 
         // Fix descriptions where missing
-        updatedExtra = updatedExtra.map { prop ->
-            if (prop.description.isBlank()) {
-                val rule = merged[prop.key]
-                if (rule != null && rule.description.isNotEmpty()) {
-                    prop.copy(description = rule.description)
+        updatedExtra =
+            updatedExtra.map { prop ->
+                if (prop.description.isBlank()) {
+                    val rule = merged[prop.key]
+                    if (rule != null && rule.description.isNotEmpty()) {
+                        prop.copy(description = rule.description)
+                    } else {
+                        prop
+                    }
                 } else {
                     prop
                 }
-            } else {
-                prop
-            }
-        }.toMutableList()
+            }.toMutableList()
 
         return component.copy(
             mainProperties = updatedMain,
@@ -222,26 +233,28 @@ object ComponentMigrationTool {
 
         // Override with main properties
         classRule.mainProperties.forEach { prop ->
-            merged[prop.key] = CommonPropertyRule(
-                section = "mainProperties",
-                type = prop.type,
-                unit = prop.unit,
-                applicability = Applicability.APPLICABLE,
-                mandatory = prop.mandatory,
-                description = prop.description,
-            )
+            merged[prop.key] =
+                CommonPropertyRule(
+                    section = "mainProperties",
+                    type = prop.type,
+                    unit = prop.unit,
+                    applicability = Applicability.APPLICABLE,
+                    mandatory = prop.mandatory,
+                    description = prop.description,
+                )
         }
 
         // Override with extra properties
         classRule.extraProperties.forEach { prop ->
-            merged[prop.key] = CommonPropertyRule(
-                section = "extraProperties",
-                type = prop.type,
-                unit = prop.unit,
-                applicability = Applicability.APPLICABLE,
-                mandatory = prop.mandatory,
-                description = prop.description,
-            )
+            merged[prop.key] =
+                CommonPropertyRule(
+                    section = "extraProperties",
+                    type = prop.type,
+                    unit = prop.unit,
+                    applicability = Applicability.APPLICABLE,
+                    mandatory = prop.mandatory,
+                    description = prop.description,
+                )
         }
 
         return merged
