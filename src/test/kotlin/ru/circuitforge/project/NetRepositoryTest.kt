@@ -49,7 +49,9 @@ class NetRepositoryTest {
             ),
         )
 
-        // Создаём BOM с этими компонентами
+        // Создаём BOM с реальными componentId из компонентов
+        val comp1 = ComponentRepository.load(comp1Path)
+        val comp2 = ComponentRepository.load(comp2Path)
         val bomDoc =
             BomDocument(
                 schemaVersion = 1,
@@ -57,13 +59,13 @@ class NetRepositoryTest {
                     listOf(
                         BomItem(
                             number = 1,
-                            componentId = "uuid-1",
+                            componentId = comp1.id,
                             componentSlug = "resistor-0603",
                             comment = "",
                         ),
                         BomItem(
                             number = 2,
-                            componentId = "uuid-2",
+                            componentId = comp2.id,
                             componentSlug = "capacitor-10uf",
                             comment = "",
                         ),
@@ -202,12 +204,13 @@ class NetRepositoryTest {
             ),
         )
 
-        // Создаём BOM с этим компонентом
+        // Создаём BOM с реальным componentId из компонента
+        val comp = ComponentRepository.load(comp1Path)
         BomRepository.save(
             paths,
             BomDocument(
                 schemaVersion = 1,
-                items = listOf(BomItem(number = 1, componentId = "uuid-1", componentSlug = "resistor-0603", comment = "")),
+                items = listOf(BomItem(number = 1, componentId = comp.id, componentSlug = "resistor-0603", comment = "")),
             ),
         )
 
@@ -253,15 +256,17 @@ class NetRepositoryTest {
             ),
         )
 
-        // Создаём BOM с этими компонентами
+        // Создаём BOM с реальными componentId из компонентов
+        val comp1 = ComponentRepository.load(comp1Path)
+        val comp2 = ComponentRepository.load(comp2Path)
         BomRepository.save(
             paths,
             BomDocument(
                 schemaVersion = 1,
                 items =
                     listOf(
-                        BomItem(number = 1, componentId = "uuid-1", componentSlug = "resistor-0603", comment = ""),
-                        BomItem(number = 2, componentId = "uuid-2", componentSlug = "capacitor-10uf", comment = ""),
+                        BomItem(number = 1, componentId = comp1.id, componentSlug = "resistor-0603", comment = ""),
+                        BomItem(number = 2, componentId = comp2.id, componentSlug = "capacitor-10uf", comment = ""),
                     ),
             ),
         )

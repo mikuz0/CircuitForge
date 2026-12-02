@@ -76,18 +76,15 @@ object NetRepository {
 
         val bomDoc = BomRepository.load(paths)
 
-        // Загружаем компоненты из BOM и получаем refDes из компонентов
+        // Загружаем компоненты из BOM по componentId (уникальный UUID экземпляра)
+        // и получаем refDes из компонентов для связки с nets.json
         val componentCache = mutableMapOf<String, Component>()
         val bomRefDes = mutableSetOf<String>()
         bomDoc.items.forEach { item ->
-            try {
-                val comp = ComponentRepository.loadComponent(paths.projectDir, item.componentSlug)
-                if (comp.refDes.isNotBlank()) {
-                    componentCache[comp.refDes] = comp
-                    bomRefDes.add(comp.refDes)
-                }
-            } catch (e: Exception) {
-                // Компонент не найден, пропускаем
+            val comp = ComponentRepository.loadComponentById(paths.projectDir, item.componentId)
+            if (comp != null && comp.refDes.isNotBlank()) {
+                componentCache[comp.refDes] = comp
+                bomRefDes.add(comp.refDes)
             }
         }
 
