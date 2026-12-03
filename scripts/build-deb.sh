@@ -33,7 +33,7 @@ rm -rf "$RUNTIME_DIR"
 echo "=== Building jlink runtime (java.base + java.logging + JavaFX) ==="
 jlink \
     --module-path "$APPDIR/lib" \
-    --add-modules java.base,java.logging,javafx.controls,javafx.fxml \
+    --add-modules java.base,java.logging,java.desktop,javafx.controls,javafx.fxml,javafx.web,javafx.graphics \
     --strip-debug \
     --no-header-files \
     --no-man-pages \
