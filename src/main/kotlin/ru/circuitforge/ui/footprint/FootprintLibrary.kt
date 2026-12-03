@@ -26,20 +26,26 @@ class FootprintLibrary {
                     return@forEach
                 }
 
-                // Сканируем все .pretty директории
-                try {
-                    Files.list(path).use { stream ->
-                        stream
-                            .filter { it.toString().endsWith(".pretty") }
-                            .filter { Files.isDirectory(it) }
-                            .sorted()
-                            .forEach { prettyDir ->
-                                val items = FootprintParser().scanDirectory(prettyDir)
-                                allItems.addAll(items)
-                            }
+                // Если путь заканчивается на .pretty — сканировать напрямую
+                if (path.toString().endsWith(".pretty")) {
+                    val items = FootprintParser().scanDirectory(path)
+                    allItems.addAll(items)
+                } else {
+                    // Иначе рекурсивно найти все .pretty директории
+                    try {
+                        Files.walk(path).use { stream ->
+                            stream
+                                .filter { it.toString().endsWith(".pretty") }
+                                .filter { Files.isDirectory(it) }
+                                .sorted()
+                                .forEach { prettyDir ->
+                                    val items = FootprintParser().scanDirectory(prettyDir)
+                                    allItems.addAll(items)
+                                }
+                        }
+                    } catch (e: Exception) {
+                        logger.error("Failed to scan library path: $pathStr", e)
                     }
-                } catch (e: Exception) {
-                    logger.error("Failed to scan library path: $pathStr", e)
                 }
             }
             return allItems
