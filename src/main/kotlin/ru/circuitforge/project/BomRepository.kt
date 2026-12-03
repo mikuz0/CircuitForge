@@ -126,6 +126,15 @@ object BomRepository {
                     } ?: ""
                 }
 
+            // Извлекаем значение свойства "package" из компонента
+            val packageValue =
+                comp?.let {
+                        c ->
+                    c.mainProperties.firstOrNull { it.key == "package" }?.value
+                        ?: c.extraProperties.firstOrNull { it.key == "package" }?.value
+                        ?: ""
+                } ?: ""
+
             rows.add(
                 BomRow(
                     bomnetId = item.bomnetId,
@@ -135,6 +144,7 @@ object BomRepository {
                     componentSlug = slug,
                     componentName = compName,
                     comment = item.comment,
+                    packageValue = packageValue,
                     refPrefix = prefix,
                     footprintPath = item.footprintPath,
                 ),

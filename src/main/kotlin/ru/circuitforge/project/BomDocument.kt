@@ -41,6 +41,7 @@ data class BomRow(
     val componentName: String,
     val description: String = "",
     val comment: String,
+    val packageValue: String = "",
     val refPrefix: String = "",
     val footprintPath: String? = null,
 )

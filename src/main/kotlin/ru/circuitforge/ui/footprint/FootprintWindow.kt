@@ -169,9 +169,11 @@ class FootprintWindow : ProjectAware {
         componentCol.setCellValueFactory { javafx.beans.property.SimpleStringProperty(it.value.componentName) }
         componentCol.prefWidth = 200.0
 
-        val commentCol = TableColumn<BomRow, String>(I18n.tr("footprint.col.comment"))
-        commentCol.setCellValueFactory { javafx.beans.property.SimpleStringProperty(it.value.comment) }
-        commentCol.prefWidth = 200.0
+        val packageCol = TableColumn<BomRow, String>(I18n.tr("footprint.col.package"))
+        packageCol.setCellValueFactory {
+            javafx.beans.property.SimpleStringProperty(it.value.packageValue.ifEmpty { "—" })
+        }
+        packageCol.prefWidth = 120.0
 
         val footprintCol = TableColumn<BomRow, String>(I18n.tr("footprint.col.footprint"))
         footprintCol.setCellValueFactory {
@@ -179,7 +181,7 @@ class FootprintWindow : ProjectAware {
         }
         footprintCol.prefWidth = 200.0
 
-        bomTable.columns.setAll(numberCol, refDesCol, componentCol, commentCol, footprintCol)
+        bomTable.columns.setAll(numberCol, refDesCol, componentCol, packageCol, footprintCol)
         bomTable.items = bomRows
     }
 
