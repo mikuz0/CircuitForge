@@ -33,7 +33,7 @@ class FootprintSvgConverter {
         svg.appendLine("""<?xml version="1.0" encoding="UTF-8"?>""")
         svg.appendLine(
             """<svg xmlns="$SVG_NS" width="$svgWidth" height="$svgHeight""" +
-                """ viewBox="${bbox.minX - PADDING} ${bbox.minY - PADDING} $svgWidth $svgHeight">"""
+                """ viewBox="${bbox.minX - PADDING} ${bbox.minY - PADDING} $svgWidth $svgHeight">""",
         )
 
         elements.forEach { svg.append(it.toSvg()) }
@@ -45,11 +45,12 @@ class FootprintSvgConverter {
         val elements = mutableListOf<DrawElement>()
 
         // PAD: PAD <num> <type> <shape> (at x y) (size w h) (layers ...)
-        val padRegex = Regex(
-            """PAD\s+(\d+)\s+\S+\s+\S+\s+\(at\s+(-?\d+\.?\d*)\s+(-?\d+\.?\d*)\)\s+""" +
-                """\(size\s+(-?\d+\.?\d*)\s+(-?\d+\.?\d*)\)\s+""" +
-                """\(layers\s+([^)]+)\)"""
-        )
+        val padRegex =
+            Regex(
+                """PAD\s+(\d+)\s+\S+\s+\S+\s+\(at\s+(-?\d+\.?\d*)\s+(-?\d+\.?\d*)\)\s+""" +
+                    """\(size\s+(-?\d+\.?\d*)\s+(-?\d+\.?\d*)\)\s+""" +
+                    """\(layers\s+([^)]+)\)""",
+            )
         padRegex.findAll(content).forEach { m ->
             elements.add(
                 PadElement(
@@ -59,51 +60,54 @@ class FootprintSvgConverter {
                     m.groupValues[4].toDouble(),
                     m.groupValues[5].toDouble(),
                     m.groupValues[6],
-                )
+                ),
             )
         }
 
         // FPARC: (start x y) (end x y) (mid x y)
-        val arcRegex = Regex(
-            """FPARC\s+\(start\s+(-?\d+\.?\d*)\s+(-?\d+\.?\d*)\)\s+""" +
-                """\(end\s+(-?\d+\.?\d*)\s+(-?\d+\.?\d*)\)\s+""" +
-                """\(mid\s+(-?\d+\.?\d*)\s+(-?\d+\.?\d*)\)"""
-        )
+        val arcRegex =
+            Regex(
+                """FPARC\s+\(start\s+(-?\d+\.?\d*)\s+(-?\d+\.?\d*)\)\s+""" +
+                    """\(end\s+(-?\d+\.?\d*)\s+(-?\d+\.?\d*)\)\s+""" +
+                    """\(mid\s+(-?\d+\.?\d*)\s+(-?\d+\.?\d*)\)""",
+            )
         arcRegex.findAll(content).forEach { m ->
             elements.add(
                 ArcElement(
                     m.groupValues[1].toDouble(), m.groupValues[2].toDouble(),
                     m.groupValues[3].toDouble(), m.groupValues[4].toDouble(),
                     m.groupValues[5].toDouble(), m.groupValues[6].toDouble(),
-                )
+                ),
             )
         }
 
         // FCIRCLE: (center x y) (end x y)
-        val circleRegex = Regex(
-            """FCIRCLE\s+\(center\s+(-?\d+\.?\d*)\s+(-?\d+\.?\d*)\)\s+""" +
-                """\(end\s+(-?\d+\.?\d*)\s+(-?\d+\.?\d*)\)"""
-        )
+        val circleRegex =
+            Regex(
+                """FCIRCLE\s+\(center\s+(-?\d+\.?\d*)\s+(-?\d+\.?\d*)\)\s+""" +
+                    """\(end\s+(-?\d+\.?\d*)\s+(-?\d+\.?\d*)\)""",
+            )
         circleRegex.findAll(content).forEach { m ->
             elements.add(
                 CircleElement(
                     m.groupValues[1].toDouble(), m.groupValues[2].toDouble(),
                     m.groupValues[3].toDouble(), m.groupValues[4].toDouble(),
-                )
+                ),
             )
         }
 
         // FLINE: (start x y) (end x y)
-        val lineRegex = Regex(
-            """FLINE\s+\(start\s+(-?\d+\.?\d*)\s+(-?\d+\.?\d*)\)\s+""" +
-                """\(end\s+(-?\d+\.?\d*)\s+(-?\d+\.?\d*)\)"""
-        )
+        val lineRegex =
+            Regex(
+                """FLINE\s+\(start\s+(-?\d+\.?\d*)\s+(-?\d+\.?\d*)\)\s+""" +
+                    """\(end\s+(-?\d+\.?\d*)\s+(-?\d+\.?\d*)\)""",
+            )
         lineRegex.findAll(content).forEach { m ->
             elements.add(
                 LineElement(
                     m.groupValues[1].toDouble(), m.groupValues[2].toDouble(),
                     m.groupValues[3].toDouble(), m.groupValues[4].toDouble(),
-                )
+                ),
             )
         }
 
@@ -145,7 +149,7 @@ class FootprintSvgConverter {
                 }
                 is ArcElement -> {
                     listOf(elem.sx, elem.ex, elem.mx).zip(
-                        listOf(elem.sy, elem.ey, elem.my)
+                        listOf(elem.sy, elem.ey, elem.my),
                     ).forEach { (ax, ay) ->
                         minX = minOf(minX, ax)
                         minY = minOf(minY, ay)
@@ -172,8 +176,10 @@ class FootprintSvgConverter {
 
     private data class PadElement(
         val number: String,
-        val x: Double, val y: Double,
-        val w: Double, val h: Double,
+        val x: Double,
+        val y: Double,
+        val w: Double,
+        val h: Double,
         val layers: String,
     ) : DrawElement {
         override fun toSvg(): String {
@@ -185,8 +191,10 @@ class FootprintSvgConverter {
     }
 
     private data class LineElement(
-        val x1: Double, val y1: Double,
-        val x2: Double, val y2: Double,
+        val x1: Double,
+        val y1: Double,
+        val x2: Double,
+        val y2: Double,
     ) : DrawElement {
         override fun toSvg(): String {
             return "  <line x1=\"${(x1 * MM_TO_PX).toInt()}\" y1=\"${(y1 * MM_TO_PX).toInt()}\" " +
@@ -196,8 +204,10 @@ class FootprintSvgConverter {
     }
 
     private data class CircleElement(
-        val cx: Double, val cy: Double,
-        val ex: Double, val ey: Double,
+        val cx: Double,
+        val cy: Double,
+        val ex: Double,
+        val ey: Double,
     ) : DrawElement {
         override fun toSvg(): String {
             val r = Math.hypot(ex - cx, ey - cy)
@@ -207,9 +217,12 @@ class FootprintSvgConverter {
     }
 
     private data class ArcElement(
-        val sx: Double, val sy: Double,
-        val ex: Double, val ey: Double,
-        val mx: Double, val my: Double,
+        val sx: Double,
+        val sy: Double,
+        val ex: Double,
+        val ey: Double,
+        val mx: Double,
+        val my: Double,
     ) : DrawElement {
         override fun toSvg(): String {
             val r = Math.hypot(ex - sx, ey - sy) / 2

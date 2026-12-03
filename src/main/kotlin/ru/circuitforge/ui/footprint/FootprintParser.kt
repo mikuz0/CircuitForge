@@ -8,14 +8,14 @@ import java.nio.file.Path
  * Метаданные, извлечённые из KiCAD footprint файла.
  */
 data class FootprintItem(
-    val fileName: String,          // e.g., "Resistor_SMD:R_0805"
-    val packageName: String,       // e.g., "R_0805"
-    val description: String,       // from DESCRIPTION line
-    val reference: String,         // from FPTEXT ref
-    val value: String,             // from FPTEXT value
-    val footprintPath: Path,       // full path to .kicad_mod file
-    val widthMm: Double = 0.0,     // computed from bounding box
-    val heightMm: Double = 0.0,    // computed from bounding box
+    val fileName: String, // e.g., "Resistor_SMD:R_0805"
+    val packageName: String, // e.g., "R_0805"
+    val description: String, // from DESCRIPTION line
+    val reference: String, // from FPTEXT ref
+    val value: String, // from FPTEXT value
+    val footprintPath: Path, // full path to .kicad_mod file
+    val widthMm: Double = 0.0, // computed from bounding box
+    val heightMm: Double = 0.0, // computed from bounding box
 )
 
 /**
@@ -33,8 +33,9 @@ class FootprintParser {
             val content = Files.readString(path)
             // Извлекаем PACKAGE атрибут
             val packageMatch = Regex("""PROPERTY\s+"Footprint"\s+"([^"]+)""").find(content)
-            val packageName = packageMatch?.groupValues?.get(1)
-                ?: path.fileName.toString().removeSuffix(".kicad_mod")
+            val packageName =
+                packageMatch?.groupValues?.get(1)
+                    ?: path.fileName.toString().removeSuffix(".kicad_mod")
 
             // Извлекаем DESCRIPTION
             val descMatch = Regex("""DESCRIPTION\s+"([^"]+)""").find(content)

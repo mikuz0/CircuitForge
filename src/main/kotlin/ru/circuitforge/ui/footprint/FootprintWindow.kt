@@ -1,7 +1,6 @@
 package ru.circuitforge.ui.footprint
 
 import javafx.collections.FXCollections
-import javafx.concurrent.Worker
 import javafx.geometry.Insets
 import javafx.geometry.Pos
 import javafx.scene.Scene
@@ -14,8 +13,6 @@ import ru.circuitforge.project.*
 import ru.circuitforge.ui.common.ProjectAware
 import ru.circuitforge.ui.common.UiUtils
 import ru.circuitforge.ui.schematic.symbols.SvgParser
-import java.nio.file.Files
-import java.util.UUID
 import java.util.concurrent.Executors
 
 /**
@@ -26,9 +23,10 @@ import java.util.concurrent.Executors
 class FootprintWindow : ProjectAware {
     private val logger = LoggerFactory.getLogger(FootprintWindow::class.java)
     private val stage = Stage()
-    private val executor = Executors.newFixedThreadPool(2) { r ->
-        Thread(r, "footprint-io").apply { isDaemon = true }
-    }
+    private val executor =
+        Executors.newFixedThreadPool(2) { r ->
+            Thread(r, "footprint-io").apply { isDaemon = true }
+        }
 
     private var projectPaths: ProjectPaths? = null
 
@@ -49,10 +47,11 @@ class FootprintWindow : ProjectAware {
     // UI — центральная колонка: SVG-превью
     private val previewPane = Pane()
     private val svgParser = SvgParser()
-    private val previewScrollPane = ScrollPane(previewPane).apply {
-        prefWidth = 400.0
-        minWidth = 300.0
-    }
+    private val previewScrollPane =
+        ScrollPane(previewPane).apply {
+            prefWidth = 400.0
+            minWidth = 300.0
+        }
 
     // UI — правая колонка: таблица BOM
     private val bomTable = TableView<BomRow>()
@@ -94,25 +93,28 @@ class FootprintWindow : ProjectAware {
 
     private fun createCenter(): SplitPane {
         // Левая: список footprint
-        val leftPanel = VBox(10.0, Label(I18n.tr("footprint.label.footprints")), footprintTable).apply {
-            VBox.setVgrow(footprintTable, Priority.ALWAYS)
-            padding = Insets(10.0)
-            minWidth = 300.0
-        }
+        val leftPanel =
+            VBox(10.0, Label(I18n.tr("footprint.label.footprints")), footprintTable).apply {
+                VBox.setVgrow(footprintTable, Priority.ALWAYS)
+                padding = Insets(10.0)
+                minWidth = 300.0
+            }
 
         // Центр: SVG-превью
-        val centerPanel = VBox(10.0, Label(I18n.tr("footprint.label.preview")), previewScrollPane).apply {
-            VBox.setVgrow(previewScrollPane, Priority.ALWAYS)
-            padding = Insets(10.0)
-            minWidth = 350.0
-        }
+        val centerPanel =
+            VBox(10.0, Label(I18n.tr("footprint.label.preview")), previewScrollPane).apply {
+                VBox.setVgrow(previewScrollPane, Priority.ALWAYS)
+                padding = Insets(10.0)
+                minWidth = 350.0
+            }
 
         // Правая: таблица BOM
-        val rightPanel = VBox(10.0, Label(I18n.tr("footprint.label.bom_items")), bomTable).apply {
-            VBox.setVgrow(bomTable, Priority.ALWAYS)
-            padding = Insets(10.0)
-            minWidth = 300.0
-        }
+        val rightPanel =
+            VBox(10.0, Label(I18n.tr("footprint.label.bom_items")), bomTable).apply {
+                VBox.setVgrow(bomTable, Priority.ALWAYS)
+                padding = Insets(10.0)
+                minWidth = 300.0
+            }
 
         return SplitPane(leftPanel, centerPanel, rightPanel).apply {
             setDividerPositions(0.3, 0.65)
@@ -187,25 +189,26 @@ class FootprintWindow : ProjectAware {
         statusLabel.text = "Scanning..."
         statusLabel.style = "-fx-text-fill: orange;"
 
-        val task = object : javafx.concurrent.Task<List<FootprintItem>>() {
-            override fun call(): List<FootprintItem> {
-                val settings = ru.circuitforge.app.SettingsStore.load()
-                return FootprintLibrary.scanAll(settings.kicadLibraryPaths)
-            }
+        val task =
+            object : javafx.concurrent.Task<List<FootprintItem>>() {
+                override fun call(): List<FootprintItem> {
+                    val settings = ru.circuitforge.app.SettingsStore.load()
+                    return FootprintLibrary.scanAll(settings.kicadLibraryPaths)
+                }
 
-            override fun succeeded() {
-                allFootprints.setAll(value)
-                filterFootprints()
-                statusLabel.text = "Found: ${value.size} footprints"
-                statusLabel.style = "-fx-text-fill: green;"
-            }
+                override fun succeeded() {
+                    allFootprints.setAll(value)
+                    filterFootprints()
+                    statusLabel.text = "Found: ${value.size} footprints"
+                    statusLabel.style = "-fx-text-fill: green;"
+                }
 
-            override fun failed() {
-                statusLabel.text = "Scan failed: ${exception?.message}"
-                statusLabel.style = "-fx-text-fill: red;"
-                logger.error("Failed to scan footprints", exception)
+                override fun failed() {
+                    statusLabel.text = "Scan failed: ${exception?.message}"
+                    statusLabel.style = "-fx-text-fill: red;"
+                    logger.error("Failed to scan footprints", exception)
+                }
             }
-        }
         executor.submit(task)
     }
 
@@ -235,40 +238,43 @@ class FootprintWindow : ProjectAware {
             return
         }
 
-        val task = object : javafx.concurrent.Task<Unit>() {
-            override fun call() {
-                projectPaths?.let { paths ->
-                    val bomDoc = BomRepository.load(paths)
-                    val updatedItems = bomDoc.items.map { item ->
-                        if (item.bomnetId == selectedBomRow.bomnetId) {
-                            item.copy(footprintPath = selectedFootprint.footprintPath.toString())
-                        } else {
-                            item
-                        }
+        val task =
+            object : javafx.concurrent.Task<Unit>() {
+                override fun call() {
+                    projectPaths?.let { paths ->
+                        val bomDoc = BomRepository.load(paths)
+                        val updatedItems =
+                            bomDoc.items.map { item ->
+                                if (item.bomnetId == selectedBomRow.bomnetId) {
+                                    item.copy(footprintPath = selectedFootprint.footprintPath.toString())
+                                } else {
+                                    item
+                                }
+                            }
+                        BomRepository.save(paths, bomDoc.copy(items = updatedItems))
                     }
-                    BomRepository.save(paths, bomDoc.copy(items = updatedItems))
+                }
+
+                override fun succeeded() {
+                    // Обновляем строку в таблице
+                    val index = bomRows.indexOf(selectedBomRow)
+                    if (index >= 0) {
+                        bomRows[index] =
+                            selectedBomRow.copy(
+                                footprintPath = selectedFootprint.footprintPath.toString(),
+                            )
+                    }
+                    statusLabel.text = "Footprint assigned: ${selectedFootprint.packageName}"
+                    statusLabel.style = "-fx-text-fill: green;"
+                    logger.info("Footprint assigned: ${selectedBomRow.refDes} -> ${selectedFootprint.packageName}")
+                }
+
+                override fun failed() {
+                    statusLabel.text = "Save failed: ${exception?.message}"
+                    statusLabel.style = "-fx-text-fill: red;"
+                    logger.error("Failed to save footprint assignment", exception)
                 }
             }
-
-            override fun succeeded() {
-                // Обновляем строку в таблице
-                val index = bomRows.indexOf(selectedBomRow)
-                if (index >= 0) {
-                    bomRows[index] = selectedBomRow.copy(
-                        footprintPath = selectedFootprint.footprintPath.toString()
-                    )
-                }
-                statusLabel.text = "Footprint assigned: ${selectedFootprint.packageName}"
-                statusLabel.style = "-fx-text-fill: green;"
-                logger.info("Footprint assigned: ${selectedBomRow.refDes} -> ${selectedFootprint.packageName}")
-            }
-
-            override fun failed() {
-                statusLabel.text = "Save failed: ${exception?.message}"
-                statusLabel.style = "-fx-text-fill: red;"
-                logger.error("Failed to save footprint assignment", exception)
-            }
-        }
         executor.submit(task)
     }
 

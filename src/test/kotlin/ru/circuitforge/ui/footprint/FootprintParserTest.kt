@@ -7,13 +7,13 @@ import java.nio.file.Files
 import java.nio.file.Path
 
 class FootprintParserTest {
-
     @TempDir
     lateinit var tempDir: Path
 
     @Test
     fun `parse parses valid kicad_mod file`() {
-        val kicadMod = """
+        val kicadMod =
+            """
             (module Resistor_SMD:R_0805 (layer F.Cu) (tedit 5E1DBF7F)
 
              (at 0 0)
@@ -40,7 +40,7 @@ class FootprintParserTest {
                (rotate 0 0 0)
              )
              )
-        """.trimIndent()
+            """.trimIndent()
 
         val footprintFile = tempDir.resolve("R_0805.kicad_mod")
         Files.writeString(footprintFile, kicadMod)
@@ -73,12 +73,13 @@ class FootprintParserTest {
         val prettyDir = tempDir.resolve("Test.pretty")
         Files.createDirectories(prettyDir)
 
-        val kicadMod = """
+        val kicadMod =
+            """
             (module Test (layer F.Cu)
              (fp_text footprint "Test" (at 0 0) (layer F.Fab))
              (pad 1 through_hole circle (at 0 0) (size 2 2) (drill 1))
             )
-        """.trimIndent()
+            """.trimIndent()
 
         Files.writeString(prettyDir.resolve("Test.kicad_mod"), kicadMod)
 
@@ -98,11 +99,12 @@ class FootprintParserTest {
 
     @Test
     fun `filterFootprints filters by name`() {
-        val footprints = listOf(
-            FootprintItem("Resistor_SMD:R_0805", "R_0805", "0805 resistor", "", "", tempDir, 2.0, 1.25),
-            FootprintItem("Capacitor_SMD:C_0603", "C_0603", "0603 capacitor", "", "", tempDir, 1.6, 0.9),
-            FootprintItem("QFP_LQFP:LQFP48", "LQFP48", "48-pin QFP", "", "", tempDir, 9.0, 9.0),
-        )
+        val footprints =
+            listOf(
+                FootprintItem("Resistor_SMD:R_0805", "R_0805", "0805 resistor", "", "", tempDir, 2.0, 1.25),
+                FootprintItem("Capacitor_SMD:C_0603", "C_0603", "0603 capacitor", "", "", tempDir, 1.6, 0.9),
+                FootprintItem("QFP_LQFP:LQFP48", "LQFP48", "48-pin QFP", "", "", tempDir, 9.0, 9.0),
+            )
 
         val filtered = FootprintLibrary.filterFootprints(footprints, "0805")
         assertEquals(1, filtered.size)
@@ -111,10 +113,11 @@ class FootprintParserTest {
 
     @Test
     fun `filterFootprints filters by description`() {
-        val footprints = listOf(
-            FootprintItem("Resistor_SMD:R_0805", "R_0805", "0805 resistor", "", "", tempDir, 2.0, 1.25),
-            FootprintItem("Capacitor_SMD:C_0603", "C_0603", "0603 capacitor", "", "", tempDir, 1.6, 0.9),
-        )
+        val footprints =
+            listOf(
+                FootprintItem("Resistor_SMD:R_0805", "R_0805", "0805 resistor", "", "", tempDir, 2.0, 1.25),
+                FootprintItem("Capacitor_SMD:C_0603", "C_0603", "0603 capacitor", "", "", tempDir, 1.6, 0.9),
+            )
 
         val filtered = FootprintLibrary.filterFootprints(footprints, "capacitor")
         assertEquals(1, filtered.size)
@@ -123,10 +126,11 @@ class FootprintParserTest {
 
     @Test
     fun `filterFootprints returns all when search is blank`() {
-        val footprints = listOf(
-            FootprintItem("R1", "R1", "desc1", "", "", tempDir, 1.0, 1.0),
-            FootprintItem("R2", "R2", "desc2", "", "", tempDir, 1.0, 1.0),
-        )
+        val footprints =
+            listOf(
+                FootprintItem("R1", "R1", "desc1", "", "", tempDir, 1.0, 1.0),
+                FootprintItem("R2", "R2", "desc2", "", "", tempDir, 1.0, 1.0),
+            )
 
         val filtered = FootprintLibrary.filterFootprints(footprints, "")
         assertEquals(2, filtered.size)
@@ -135,12 +139,13 @@ class FootprintParserTest {
     @Test
     fun `svgConverter converts pad to svg`() {
         val converter = FootprintSvgConverter()
-        val kicadMod = """
+        val kicadMod =
+            """
             (module Test (layer F.Cu)
              (PAD 1 smd roundrect (at 0 0) (size 1.1 1.2) (layers F.Cu F.Paste F.Mask) (roundness_rr 0.25))
              (PAD 2 smd roundrect (at 2 0) (size 1.1 1.2) (layers F.Cu F.Paste F.Mask) (roundness_rr 0.25))
             )
-        """.trimIndent()
+            """.trimIndent()
 
         val footprintFile = tempDir.resolve("Test.kicad_mod")
         Files.writeString(footprintFile, kicadMod)
@@ -156,14 +161,15 @@ class FootprintParserTest {
     @Test
     fun `svgConverter includes lines and circles`() {
         val converter = FootprintSvgConverter()
-        val kicadMod = """
+        val kicadMod =
+            """
             (module Test (layer F.Cu)
              (PAD 1 smd roundrect (at 0 0) (size 1 1) (layers F.Cu F.Paste F.Mask) (roundness_rr 0.25))
              (FPARC (start -2 -1) (end 2 -1) (mid 0 0) (width 0.1))
              (FPARC (start -2 1) (end 2 1) (mid 0 0) (width 0.1))
              (FCIRCLE (center 0 0) (end 1 0) (width 0.1))
             )
-        """.trimIndent()
+            """.trimIndent()
 
         val footprintFile = tempDir.resolve("Test.kicad_mod")
         Files.writeString(footprintFile, kicadMod)

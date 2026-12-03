@@ -11,7 +11,6 @@ import java.nio.file.Path
  * Сканирует все .pretty директории в указанных путях и возвращает список FootprintItem.
  */
 class FootprintLibrary {
-
     companion object {
         private val logger = LoggerFactory.getLogger(FootprintLibrary::class.java)
 
