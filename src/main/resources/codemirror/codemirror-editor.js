@@ -6,6 +6,15 @@
 var editor;
 
 /**
+ * Пересчитать размер CodeMirror при изменении контейнера
+ */
+window.addEventListener('resize', function() {
+    if (editor) {
+        editor.refresh();
+    }
+});
+
+/**
  * Инициализация CodeMirror
  * @param {Object} options - Опции конфигурации
  */

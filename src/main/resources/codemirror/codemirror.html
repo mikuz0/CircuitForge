@@ -2,6 +2,18 @@
 <html>
 <head>
     <meta charset="utf-8">
+    <style>
+        html, body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+        }
+        /* Переопределяем фиксированную высоту из codemirror.css */
+        #editor {
+            height: 100%;
+        }
+    </style>
     <link rel="stylesheet" href="lib/codemirror.css">
     <link rel="stylesheet" href="addon/hint/show-hint.css">
     <link rel="stylesheet" href="addon/lint/lint.css">
@@ -34,7 +46,7 @@
     <script src="codemirror-editor.js"></script>
 </head>
 <body>
-    <textarea id="editor"></textarea>
+    <textarea id="editor" style="height: 100%;"></textarea>
     <script>
         initializeEditor({
             lineNumbers: true,

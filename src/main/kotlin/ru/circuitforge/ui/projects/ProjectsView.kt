@@ -54,7 +54,7 @@ class ProjectsView {
         WebView().apply {
             prefWidth = 800.0
             minWidth = 400.0
-            prefHeight = 600.0
+            maxHeight = Double.MAX_VALUE // снять ограничение высоты
         }
     private val webEngine: WebEngine = webView.engine
     private var currentFilePath: Path? = null
@@ -145,18 +145,18 @@ class ProjectsView {
             val treeScroll =
                 ScrollPane(fileTree).apply {
                     minWidth = 200.0
-                    HBox.setHgrow(this, Priority.ALWAYS)
-                }
-            val editorScroll =
-                ScrollPane(webView).apply {
-                    minWidth = 300.0
-                    HBox.setHgrow(this, Priority.ALWAYS)
+                    setFitToHeight(true) // растягивать контент по высоте
+                    setFitToWidth(true) // растягивать контент по ширине
                     VBox.setVgrow(this, Priority.ALWAYS)
                 }
-            splitPane.items.setAll(treeScroll, editorScroll)
-            HBox.setHgrow(treeScroll, Priority.ALWAYS)
-            HBox.setHgrow(editorScroll, Priority.ALWAYS)
-            VBox.setVgrow(editorScroll, Priority.ALWAYS)
+            fileTree.setMaxHeight(Double.MAX_VALUE) // снять ограничение высоты TreeView
+            splitPane.items.setAll(treeScroll, webView)
+            splitPane.setDividerPositions(0.3)
+            SplitPane.setResizableWithParent(treeScroll, true)
+            SplitPane.setResizableWithParent(webView, true)
+
+            // Растягиваем SplitPane на всё свободное место VBox
+            VBox.setVgrow(splitPane, Priority.ALWAYS)
 
             children.setAll(menuBar, statusLabel, moduleButtons, splitPane)
         }
