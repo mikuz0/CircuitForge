@@ -21,6 +21,7 @@ data class FootprintItem(
 /**
  * Парсер KiCAD .kicad_mod footprint файлов.
  * Извлекает метаданные и размеры корпуса.
+ * Поддерживает форматы KiCAD 6-9 и KiCAD 10+.
  */
 class FootprintParser {
     private val logger = LoggerFactory.getLogger(FootprintParser::class.java)
@@ -31,28 +32,30 @@ class FootprintParser {
     fun parse(path: Path): FootprintItem? {
         return try {
             val content = Files.readString(path)
-            // Извлекаем PACKAGE атрибут
-            val packageMatch = Regex("""PROPERTY\s+"Footprint"\s+"([^"]+)""").find(content)
-            val packageName =
-                packageMatch?.groupValues?.get(1)
-                    ?: path.fileName.toString().removeSuffix(".kicad_mod")
 
-            // Извлекаем DESCRIPTION
-            val descMatch = Regex("""DESCRIPTION\s+"([^"]+)""").find(content)
+            // Извлекаем имя footprint из первой строки: (footprint "Name" ...)
+            val nameMatch = Regex("""\(footprint\s+"([^"]+)""").find(content)
+            val fileName = nameMatch?.groupValues?.get(1) ?: path.fileName.toString().removeSuffix(".kicad_mod")
+            val packageName = fileName
+
+            // Извлекаем DESCRIPTION (KiCAD 6-9) или descr (KiCAD 10+)
+            val descMatch = Regex("""(?:DESCRIPTION|descr)\s+"([^"]+)""").find(content)
             val description = descMatch?.groupValues?.get(1) ?: packageName
 
             // Извлекаем reference и value
-            val refMatch = Regex("""FPTEXT\s+ref\s+(\S+)""").find(content)
+            // KiCAD 10+: fp_text reference "A**" (at ...)
+            // KiCAD 6-9: FPTEXT ref A** (at ...)
+            val refMatch = Regex("""(?:fp_text\s+reference|FPTEXT\s+ref)\s+"?([^"\s)]+)""").find(content)
             val reference = refMatch?.groupValues?.get(1) ?: ""
 
-            val valMatch = Regex("""FPTEXT\s+value\s+(\S+)""").find(content)
+            val valMatch = Regex("""(?:fp_text\s+value|FPTEXT\s+value)\s+"?([^"\s)]+)""").find(content)
             val value = valMatch?.groupValues?.get(1) ?: ""
 
             // Вычисляем bounding box из позиций пинов и drawing-элементов
             val bbox = computeBoundingBox(content)
 
             FootprintItem(
-                fileName = path.fileName.toString().removeSuffix(".kicad_mod"),
+                fileName = fileName,
                 packageName = packageName,
                 description = description,
                 reference = reference,
@@ -102,8 +105,10 @@ class FootprintParser {
         var maxX = -Double.MAX_VALUE
         var maxY = -Double.MAX_VALUE
 
-        // Извлекаем позиции пинов: PAD <num> ... (at x y)
-        val padRegex = Regex("""PAD\s+\d+\s+\S+\s+\S+\s+\(at\s+(-?\d+\.?\d*)\s+(-?\d+\.?\d*)\)""")
+        // Извлекаем позиции пинов: pad "name" type ... (at x y)
+        // KiCAD 10+: pad "3V3" thru_hole oval (at 35.56 -2.54)
+        // KiCAD 6-9: PAD 1 oval (at 10 20)
+        val padRegex = Regex("""(?:pad|PAD)\s+"?[\w]*"?\s+\S+\s+\S*\s+\(at\s+(-?\d+\.?\d*)\s+(-?\d+\.?\d*)\)""")
         padRegex.findAll(content).forEach { match ->
             val x = match.groupValues[1].toDouble()
             val y = match.groupValues[2].toDouble()

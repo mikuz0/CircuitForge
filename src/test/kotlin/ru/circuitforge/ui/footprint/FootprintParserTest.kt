@@ -62,6 +62,47 @@ class FootprintParserTest {
     }
 
     @Test
+    fun `parse parses KiCAD 10 format file`() {
+        val kicadMod10 =
+            """
+            (footprint "Arduino_Uno_R3_Shield" (version 20211014) (generator pcbnew)
+              (layer "F.Cu")
+              (descr "https://docs.arduino.cc/hardware/uno-rev3")
+              (attr through_hole)
+              (fp_text reference "A**" (at 2.54 -54.356) (layer "B.SilkS")
+                (effects (font (size 1 1) (thickness 0.15)) (justify mirror))
+                (tstamp 50fc5782-4e94-4f47-b097-dfbe20aaae13)
+              )
+              (fp_text value "Arduino_Uno_R3_Shield" (at 27.305 -54.356) (layer "B.Fab")
+                (effects (font (size 1 1) (thickness 0.15)) (justify mirror))
+                (tstamp 3ee0c3aa-05b4-4e4b-af10-cc39d40cc9ab)
+              )
+              (fp_line (start 68.58 -3.81) (end 68.58 -38.1) (layer "B.SilkS") (width 0.15))
+              (fp_line (start 0 -53.34) (end 66.04 0) (layer "B.SilkS") (width 0.15))
+              (pad "" np_thru_hole circle (at 13.97 -2.54) (size 3.2 3.2) (drill 3.2) (layers *.Cu *.Mask))
+              (pad "3V3" thru_hole oval (at 35.56 -2.54) (size 1.7272 1.7272) (drill 1.016) (layers *.Cu *.Mask))
+              (pad "D0" thru_hole oval (at 63.5 -50.8) (size 1.7272 1.7272) (drill 1.016) (layers *.Cu *.Mask))
+            )
+            """.trimIndent()
+
+        val footprintFile = tempDir.resolve("Arduino_Uno_R3_Shield.kicad_mod")
+        Files.writeString(footprintFile, kicadMod10)
+
+        val parser = FootprintParser()
+        val result = parser.parse(footprintFile)
+
+        assertNotNull(result)
+        val r = result!!
+        assertEquals("Arduino_Uno_R3_Shield", r.fileName)
+        assertEquals("Arduino_Uno_R3_Shield", r.packageName)
+        assertEquals("https://docs.arduino.cc/hardware/uno-rev3", r.description)
+        assertEquals("A**", r.reference)
+        assertEquals("Arduino_Uno_R3_Shield", r.value)
+        assertTrue(r.widthMm > 0)
+        assertTrue(r.heightMm > 0)
+    }
+
+    @Test
     fun `parse returns null for non-existent file`() {
         val parser = FootprintParser()
         val result = parser.parse(Path.of("/nonexistent/path/file.kicad_mod"))
