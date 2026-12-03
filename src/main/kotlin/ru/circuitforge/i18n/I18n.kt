@@ -1,5 +1,6 @@
 package ru.circuitforge.i18n
 
+import java.io.InputStreamReader
 import java.util.*
 
 /**
@@ -17,8 +18,16 @@ object I18n {
 
     fun load(locale: LocaleType) {
         currentLocale = locale
-        val bundleLocale = if (locale == LocaleType.RU) Locale.forLanguageTag("ru") else Locale.ROOT
-        bundle = ResourceBundle.getBundle("messages", bundleLocale)
+        bundle = if (locale == LocaleType.RU) {
+            // Читаем RU как UTF-8, т.к. ResourceBundle по умолчанию ISO-8859-1
+            val stream = I18n::class.java.classLoader?.getResourceAsStream("messages_ru.properties")
+                ?: throw IllegalStateException("messages_ru.properties not found")
+            val reader = InputStreamReader(stream, java.nio.charset.StandardCharsets.UTF_8)
+            java.util.PropertyResourceBundle(reader)
+        } else {
+            // EN использует Unicode-escape (\uXXXX) — стандартный формат properties
+            ResourceBundle.getBundle("messages", Locale.ROOT)
+        }
     }
 
     fun getCurrentLocale(): LocaleType = currentLocale

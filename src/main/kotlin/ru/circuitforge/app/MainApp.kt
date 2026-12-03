@@ -7,6 +7,7 @@ import org.slf4j.LoggerFactory
 import ru.circuitforge.i18n.I18n
 import ru.circuitforge.ui.components.ComponentsWindow
 import ru.circuitforge.ui.editor.BomWindow
+import ru.circuitforge.ui.footprint.FootprintWindow
 import ru.circuitforge.ui.nets.NetWindow
 import ru.circuitforge.ui.projects.ProjectsController
 import ru.circuitforge.project.ProjectFileTree
@@ -58,6 +59,7 @@ class MainApp : Application() {
         view.onNetsClick = { openModule("nets") }
         view.onComponentsClick = { openModule("components") }
         view.onSchematicClick = { openModule("schematic") }
+        view.onFootprintClick = { openModule("footprint") }
 
         // Загружаем недавние проекты из настроек
         val recentProjects = controller.getRecentProjects()
@@ -238,6 +240,11 @@ class MainApp : Application() {
                 val schematicWindow = SchematicWindow()
                 schematicWindow.openProject(projectPath)
                 moduleStage = schematicWindow.getStage()
+            }
+            "footprint" -> {
+                val footprintWindow = FootprintWindow()
+                footprintWindow.openProject(projectPath)
+                moduleStage = footprintWindow.getStage()
             }
         }
         moduleStage.title = "${projectPath.fileName} — $moduleName"

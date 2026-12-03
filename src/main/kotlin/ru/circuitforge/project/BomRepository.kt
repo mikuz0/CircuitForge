@@ -136,6 +136,7 @@ object BomRepository {
                     componentName = compName,
                     comment = item.comment,
                     refPrefix = prefix,
+                    footprintPath = item.footprintPath,
                 ),
             )
         }

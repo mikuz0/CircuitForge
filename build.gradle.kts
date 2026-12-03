@@ -64,6 +64,7 @@ application {
 val bomMainClass = "ru.circuitforge.ui.editor.BomApp"
 val netMainClass = "ru.circuitforge.ui.nets.NetApp"
 val componentsMainClass = "ru.circuitforge.ui.components.ComponentsApp"
+val footprintMainClass = "ru.circuitforge.ui.footprint.FootprintApp"
 
 val runBom by tasks.registering(JavaExec::class) {
     group = "application"
@@ -85,6 +86,14 @@ val runComponents by tasks.registering(JavaExec::class) {
     group = "application"
     description = "Run Components module"
     mainClass.set(componentsMainClass)
+    classpath = sourceSets["main"].runtimeClasspath
+    standardInput = System.`in`
+}
+
+val runFootprint by tasks.registering(JavaExec::class) {
+    group = "application"
+    description = "Run Footprint module"
+    mainClass.set(footprintMainClass)
     classpath = sourceSets["main"].runtimeClasspath
     standardInput = System.`in`
 }
@@ -121,6 +130,7 @@ tasks.register("generateExtraScripts") {
                 "Bom" to bomMainClass,
                 "Net" to netMainClass,
                 "Components" to componentsMainClass,
+                "Footprint" to footprintMainClass,
             )
 
         for ((name, mc) in modules) {

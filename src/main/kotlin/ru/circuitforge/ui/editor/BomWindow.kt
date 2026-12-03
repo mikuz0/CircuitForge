@@ -371,6 +371,7 @@ class BomWindow : ProjectAware {
                                     componentSlug = row.componentSlug,
                                     description = row.description,
                                     comment = row.comment,
+                                    footprintPath = row.footprintPath,
                                 )
                             }
                         BomRepository.save(paths, BomDocument(schemaVersion = 1, items = items))
