@@ -1,8 +1,6 @@
 package ru.circuitforge.app
 
 import javafx.application.Application
-import javafx.scene.control.*
-import javafx.scene.layout.*
 import javafx.stage.DirectoryChooser
 import javafx.stage.Stage
 import org.slf4j.LoggerFactory
@@ -11,6 +9,9 @@ import ru.circuitforge.ui.components.ComponentsWindow
 import ru.circuitforge.ui.editor.BomWindow
 import ru.circuitforge.ui.nets.NetWindow
 import ru.circuitforge.ui.projects.ProjectsController
+import ru.circuitforge.project.ProjectFileTree
+import ru.circuitforge.project.ProjectRepository
+import ru.circuitforge.ui.projects.ProjectSelectionDialog
 import ru.circuitforge.ui.projects.ProjectsView
 import ru.circuitforge.ui.schematic.SchematicWindow
 import java.nio.file.Files
@@ -19,7 +20,8 @@ import java.util.concurrent.Executors
 
 /**
  * Главное приложение CircuitForge — Менеджер проектов.
- * Загружает Workspace из настроек при старте, управляет проектами и запускает модули.
+ * Автоматически открывает последний проект при старте.
+ * Вся логика работы с проектами перенесена в меню.
  */
 class MainApp : Application() {
     private val logger = LoggerFactory.getLogger(MainApp::class.java)
@@ -33,6 +35,9 @@ class MainApp : Application() {
             Thread(r, "project-io").apply { isDaemon = true }
         }
 
+    // Текущий открытый проект
+    private var currentProjectPath: Path? = null
+
     override fun start(primaryStage: Stage) {
         logger.info("CircuitForge starting")
 
@@ -45,37 +50,84 @@ class MainApp : Application() {
 
         // Создаём view и контроллер
         view = ProjectsView()
+        view.setupTreeCellFactory()
         controller = ProjectsController(view)
 
-        // Подписываемся на события кнопок
-        view.onChooseWorkspace = { chooseWorkspace(primaryStage) }
-        view.onCreateProject = { controller.createNewProject() }
+        // Подписываемся на события кнопок модулей
         view.onBomClick = { openModule("bom") }
         view.onNetsClick = { openModule("nets") }
         view.onComponentsClick = { openModule("components") }
         view.onSchematicClick = { openModule("schematic") }
-        view.onLocaleChange = { locale ->
-            val newSettings = SettingsStore.load().withLocale(locale)
-            I18n.load(locale)
-            SettingsStore.save(newSettings)
-            logger.info("Locale changed to: ${locale.displayName}")
-            // Перезагружаем view для обновления текстов
-            view.rebuildScene()
+
+        // Загружаем недавние проекты из настроек
+        val recentProjects = controller.getRecentProjects()
+        view.setupRecentProjects(recentProjects) { path ->
+            openProjectFromPath(path, primaryStage)
+        }
+
+        // Callback для открытия проекта из меню Файл
+        view.onOpenProject = {
+            val settings = SettingsStore.load()
+            val workspacePath = settings.workspace?.let { Path.of(it) }
+            if (workspacePath == null || !Files.exists(workspacePath)) {
+                // Workspace не установлен — показать выбор workspace
+                showChooseWorkspaceDialog(primaryStage)
+            } else {
+                // Workspace установлен — показать список проектов
+                val projects = ProjectRepository.scan(workspacePath)
+                if (projects.isEmpty()) {
+                    view.setStatus(I18n.tr("projects.status.no.projects.in.workspace"), true)
+                } else {
+                    val selected = ProjectSelectionDialog.showAndSelect(primaryStage, workspacePath)
+                    selected?.let {
+                        openProjectWithTree(it.projectPath)
+                    }
+                }
+            }
+        }
+
+        // Callback для закрытия приложения
+        view.onCloseApplication = {
+            primaryStage.close()
+        }
+
+        // Подписываемся на применение настроек
+        view.onSettingsApplied = { result ->
+            controller.applySettings(result)
+            // Если нужно создать новый проект
+            result.newProjectName?.let { projectName ->
+                val workspace = result.workspace ?: settings.workspace
+                workspace?.let { wsPath ->
+                    controller.createNewProject(projectName, Path.of(wsPath))
+                } ?: run {
+                    view.setStatus(I18n.tr("projects.status.workspace.not.found"), true)
+                }
+            }
         }
 
         view.setController(controller)
 
-        // Загружаем Workspace из настроек
-        if (settings.workspace != null) {
-            val workspacePath = Path.of(settings.workspace!!)
-            if (Files.exists(workspacePath)) {
-                controller.setWorkspace(workspacePath)
-                logger.info("Workspace loaded from settings: $workspacePath")
+        // АВТО-ОТКРЫТИЕ последнего проекта
+        controller.getLastProject()?.let { lastProjectPath ->
+            val path = Path.of(lastProjectPath)
+            if (Files.exists(path)) {
+                openProjectWithTree(path)
+                logger.info("Auto-opened last project: $lastProjectPath")
             } else {
-                logger.warn("Workspace path from settings does not exist: ${settings.workspace}")
+                logger.warn("Last project does not exist: $lastProjectPath")
             }
-        } else {
-            logger.info("No workspace set in settings, user needs to choose one")
+        } ?: run {
+            // Если нет последнего проекта, но есть workspace — сканируем
+            if (settings.workspace != null) {
+                val workspacePath = Path.of(settings.workspace!!)
+                if (Files.exists(workspacePath)) {
+                    // Просто сканируем и показываем проекты в дереве
+                    view.currentProjectPath = workspacePath
+                    val tree = ProjectFileTree.buildTree(workspacePath)
+                    view.setFileTree(tree)
+                    logger.info("Auto-loaded workspace: $workspacePath")
+                }
+            }
         }
 
         val scene = view.buildScene()
@@ -89,52 +141,106 @@ class MainApp : Application() {
         logger.info("CircuitForge started successfully")
     }
 
-    /** Открывает диалог выбора рабочей области через DirectoryChooser. */
-    private fun chooseWorkspace(stage: Stage) {
+    /** Показывает диалог выбора рабочей области. */
+    private fun showChooseWorkspaceDialog(stage: Stage) {
         val chooser = DirectoryChooser()
-        chooser.title = "Choose workspace..."
+        chooser.title = I18n.tr("menu.file.open")
+        chooser.initialDirectory = java.io.File(System.getProperty("user.home"))
+
         val selectedDir = chooser.showDialog(stage)
         if (selectedDir != null) {
-            val workspace = selectedDir.toPath()
-            controller.setWorkspace(workspace)
+            val selectedPath = selectedDir.toPath()
+            if (Files.exists(selectedPath) && Files.isDirectory(selectedPath)) {
+                openProjectWithTree(selectedPath)
+            } else {
+                view.setStatus(I18n.tr("projects.status.workspace.not.found", selectedPath), true)
+            }
         }
     }
 
-    /** Открывает модуль для выбранного проекта как новое окно. */
+    /** Открывает проект по пути (из меню Недавние проекты). */
+    private fun openProjectFromPath(
+        path: String,
+        stage: Stage,
+    ) {
+        val projectPath = Path.of(path)
+        if (Files.exists(projectPath)) {
+            openProjectWithTree(projectPath)
+            logger.info("Opened project from recent: $path")
+        } else {
+            logger.warn("Recent project path does not exist: $path")
+            view.setStatus(I18n.tr("projects.status.workspace.not.found", projectPath), true)
+        }
+    }
+
+    /** Закрывает текущий проект и очищает UI. */
+    private fun closeProjectForTree() {
+        currentProjectPath = null
+        view.currentProjectPath = null
+        view.setFileTreeEmpty()
+        view.clearEditor()
+    }
+
+    /** Открывает проект и загружает дерево файлов. */
+    private fun openProjectWithTree(projectPath: Path) {
+        // Закрываем текущий проект если открыт
+        closeProjectForTree()
+
+        // Сохраняем как последний проект
+        controller.openProject(projectPath)
+        currentProjectPath = projectPath
+
+        // Устанавливаем текущий проект в view для активации кнопок
+        view.currentProjectPath = projectPath
+
+        // Загружаем дерево файлов
+        val tree = ProjectFileTree.buildTree(projectPath)
+        view.setFileTree(tree)
+
+        // Пытаемся открыть project.cfproj в редакторе
+        val projectFile = projectPath.resolve("${projectPath.fileName}.cfproj")
+        if (Files.exists(projectFile)) {
+            view.openFile(projectFile)
+        } else {
+            view.setStatus("Project opened: ${projectPath.fileName}")
+        }
+    }
+
+    /** Открывает модуль для текущего проекта как новое окно. */
     private fun openModule(moduleName: String) {
-        val project = view.selectedProject()
-        if (project == null) {
+        val projectPath = currentProjectPath
+        if (projectPath == null) {
             view.setStatus(I18n.tr("projects.select.first"), true)
             return
         }
 
-        logger.info("Launching module '$moduleName' for project '${project.name}' at ${project.path}")
+        logger.info("Launching module '$moduleName' for project at $projectPath")
 
         // Создаём новое окно модуля в том же JavaFX приложении
         var moduleStage: Stage = Stage()
         when (moduleName) {
             "bom" -> {
                 val bomWindow = BomWindow()
-                bomWindow.openProject(project.path)
+                bomWindow.openProject(projectPath)
                 moduleStage = bomWindow.getStage()
             }
             "nets" -> {
                 val netWindow = NetWindow()
-                netWindow.openProject(project.path)
+                netWindow.openProject(projectPath)
                 moduleStage = netWindow.getStage()
             }
             "components" -> {
                 val compWindow = ComponentsWindow()
-                compWindow.openProject(project.path)
+                compWindow.openProject(projectPath)
                 moduleStage = compWindow.getStage()
             }
             "schematic" -> {
                 val schematicWindow = SchematicWindow()
-                schematicWindow.openProject(project.path)
+                schematicWindow.openProject(projectPath)
                 moduleStage = schematicWindow.getStage()
             }
         }
-        moduleStage.title = "${project.name} — $moduleName"
+        moduleStage.title = "${projectPath.fileName} — $moduleName"
 
         // Сохраняем ссылку на окно, чтобы GC не собрал его
         moduleWindows.add(moduleStage)
@@ -144,6 +250,8 @@ class MainApp : Application() {
 
     override fun stop() {
         logger.info("CircuitForge shutting down")
+        // Принудительно сохраняем настройки при закрытии
+        SettingsStore.save(SettingsStore.load())
     }
 }
 

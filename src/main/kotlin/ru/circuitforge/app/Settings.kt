@@ -15,6 +15,9 @@ import java.nio.file.Files
 data class Settings(
     val workspace: String? = null,
     val locale: String = I18n.LocaleType.EN.name,
+    val lastProject: String? = null,
+    val recentProjects: List<String> = emptyList(),
+    val kicadLibraryPaths: List<String> = emptyList(),
 ) {
     companion object {
         private val logger = LoggerFactory.getLogger(Settings::class.java)

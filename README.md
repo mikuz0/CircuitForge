@@ -119,72 +119,7 @@ project/
 # Или из Gradle
 ./gradlew run
 ```
-## Форматы файлов
 
-### BOM (bom.json)
-
-```json
-{
-  "bomRows": [
-    {
-      "bomnetId": "uuid",
-      "refDes": "R1",
-      "componentId": "uuid",
-      "comment": "10kΩ",
-      "quantity": 1
-    }
-  ]
-}
-```
-### Nets (nets.json)
-
-```json
-{
-  "nets": [
-    {
-      "name": "VCC",
-      "connections": [
-        {"refDes": "R1", "pinNumber": "1"},
-        {"refDes": "C1", "pinNumber": "1"}
-      ]
-    }
-  ]
-}
-```
-### Component (.cfcomp)
-
-```json
-{
-  "schemaVersion": 1,
-  "id": "uuid",
-  "name": "Resistor",
-  "ports": [
-    {"number": 1, "pinNumber": "1", "name": "Pin1"},
-    {"number": 2, "pinNumber": "2", "name": "Pin2"}
-  ]
-}
-```
-## SVG-символы
-
-Компоненты используют SVG-символы, определённые в `symbols/symbols.json`:
-
-```json
-{
-  "symbols": {
-    "resistor": {
-      "file": "resistor.svg",
-      "width": 80.0,
-      "height": 40.0,
-      "ports": {
-        "1": {"x": 0.0, "y": 20.0},
-        "2": {"x": 80.0, "y": 20.0}
-      }
-    }
-  },
-  "mappings": {
-    "Resistor": "resistor"
-  }
-}
 ```
 ## Лицензия
 
