@@ -15,6 +15,42 @@ window.addEventListener('resize', function() {
 });
 
 /**
+ * Toolbar: Сохранить
+ */
+function doSave() {
+    if (editor) {
+        window.java.call('save');
+    }
+}
+
+/**
+ * Toolbar: Форматировать
+ */
+function doFormat() {
+    if (editor) {
+        formatCode();
+    }
+}
+
+/**
+ * Toolbar: Найти
+ */
+function doFind() {
+    if (editor) {
+        CodeMirror.commands.find(editor);
+    }
+}
+
+/**
+ * Toolbar: Заменить
+ */
+function doReplace() {
+    if (editor) {
+        CodeMirror.commands.replace(editor);
+    }
+}
+
+/**
  * Инициализация CodeMirror
  * @param {Object} options - Опции конфигурации
  */

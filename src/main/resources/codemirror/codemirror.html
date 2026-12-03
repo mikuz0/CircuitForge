@@ -15,6 +15,32 @@
         #editor {
             height: 100%;
         }
+        /* Toolbar */
+        .toolbar {
+            display: flex;
+            gap: 4px;
+            background: #f0f0f0;
+            padding: 4px 8px;
+            border-bottom: 1px solid #ccc;
+        }
+        .toolbar button {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 8px;
+            border: 1px solid #ccc;
+            border-radius: 3px;
+            background: #fff;
+            cursor: pointer;
+            font-size: 12px;
+            font-family: inherit;
+        }
+        .toolbar button:hover {
+            background: #e8e8e8;
+        }
+        .toolbar button:active {
+            background: #d0d0d0;
+        }
     </style>
     <link rel="stylesheet" href="lib/codemirror.css">
     <link rel="stylesheet" href="addon/hint/show-hint.css">
@@ -48,6 +74,12 @@
     <script src="codemirror-editor.js"></script>
 </head>
 <body>
+    <div class="toolbar">
+        <button onclick="doSave()">💾 Сохранить</button>
+        <button onclick="doFormat()">✨ Формат</button>
+        <button onclick="doFind()">🔍 Найти</button>
+        <button onclick="doReplace()">🔄 Заменить</button>
+    </div>
     <textarea id="editor" style="height: 100%;"></textarea>
     <script>
         initializeEditor({
