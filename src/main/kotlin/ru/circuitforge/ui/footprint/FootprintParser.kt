@@ -8,14 +8,15 @@ import java.nio.file.Path
  * Метаданные, извлечённые из KiCAD footprint файла.
  */
 data class FootprintItem(
-    val fileName: String, // e.g., "Resistor_SMD:R_0805"
-    val packageName: String, // e.g., "R_0805"
-    val description: String, // from DESCRIPTION line
-    val reference: String, // from FPTEXT ref
-    val value: String, // from FPTEXT value
-    val footprintPath: Path, // full path to .kicad_mod file
-    val widthMm: Double = 0.0, // computed from bounding box
-    val heightMm: Double = 0.0, // computed from bounding box
+    val fileName: String,
+    val packageName: String,
+    val description: String,
+    val reference: String,
+    val value: String,
+    val footprintPath: Path,
+    val widthMm: Double = 0.0,
+    val heightMm: Double = 0.0,
+    val kicadFootprint: String,
 )
 
 /**
@@ -28,14 +29,25 @@ class FootprintParser {
 
     /**
      * Парсит один .kicad_mod файл и возвращает FootprintItem.
+     * @param dir директория .pretty (для извлечения имени библиотеки в KiCAD 10+)
      */
-    fun parse(path: Path): FootprintItem? {
+    fun parse(
+        path: Path,
+        dir: Path,
+    ): FootprintItem? {
         return try {
             val content = Files.readString(path)
 
-            // Извлекаем имя footprint из первой строки: (footprint "Name" ...)
-            val nameMatch = Regex("""\(footprint\s+"([^"]+)""").find(content)
-            val fileName = nameMatch?.groupValues?.get(1) ?: path.fileName.toString().removeSuffix(".kicad_mod")
+            // Извлекаем имя footprint из первой строки
+            // KiCAD 10+: (footprint "Name"
+            // KiCAD 9/8/7/6: (module Library:Name
+            val footprintMatch = Regex("""\(footprint\s+"([^"]+)""").find(content)
+            val moduleMatch = Regex("""\(module\s+([^"\s]+)""").find(content)
+
+            val fileName =
+                footprintMatch?.groupValues?.get(1)
+                    ?: moduleMatch?.groupValues?.get(1)?.substringAfter(':')
+                    ?: path.fileName.toString().removeSuffix(".kicad_mod")
             val packageName = fileName
 
             // Извлекаем DESCRIPTION (KiCAD 6-9) или descr (KiCAD 10+)
@@ -51,6 +63,14 @@ class FootprintParser {
             val valMatch = Regex("""(?:fp_text\s+value|FPTEXT\s+value)\s+"?([^"\s)]+)""").find(content)
             val value = valMatch?.groupValues?.get(1) ?: ""
 
+            // Извлекаем KiCAD footprint name с библиотекой
+            // KiCAD 9/8/7/6: (module Library:Name → уже Library:Name
+            // KiCAD 10+: (footprint "Name" → библиотека из имени директории .pretty
+            val libraryName = dir.fileName.toString().removeSuffix(".pretty")
+            val kicadFootprint =
+                moduleMatch?.groupValues?.get(1)
+                    ?: "$libraryName:$fileName"
+
             // Вычисляем bounding box из позиций пинов и drawing-элементов
             val bbox = computeBoundingBox(content)
 
@@ -63,6 +83,7 @@ class FootprintParser {
                 footprintPath = path,
                 widthMm = bbox.width,
                 heightMm = bbox.height,
+                kicadFootprint = kicadFootprint,
             )
         } catch (e: Exception) {
             logger.warn("Failed to parse footprint: $path — ${e.message}")
@@ -86,7 +107,7 @@ class FootprintParser {
                     .filter { it.toString().endsWith(".kicad_mod") }
                     .sorted()
                     .forEach { path ->
-                        parse(path)?.let { items.add(it) }
+                        parse(path, dir)?.let { items.add(it) }
                     }
             }
         } catch (e: Exception) {

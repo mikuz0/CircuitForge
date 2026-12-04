@@ -25,7 +25,7 @@ data class BomItem(
     val componentSlug: String = "",
     val description: String = "",
     val comment: String = "",
-    val footprintPath: String? = null,
+    val kicadFootprint: String? = null,
 )
 
 /**
@@ -43,5 +43,5 @@ data class BomRow(
     val comment: String,
     val packageValue: String = "",
     val refPrefix: String = "",
-    val footprintPath: String? = null,
+    val kicadFootprint: String? = null,
 )

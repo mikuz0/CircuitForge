@@ -146,7 +146,7 @@ object BomRepository {
                     comment = item.comment,
                     packageValue = packageValue,
                     refPrefix = prefix,
-                    footprintPath = item.footprintPath,
+                    kicadFootprint = item.kicadFootprint,
                 ),
             )
         }

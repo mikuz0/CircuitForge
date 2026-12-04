@@ -177,7 +177,7 @@ class FootprintWindow : ProjectAware {
 
         val footprintCol = TableColumn<BomRow, String>(I18n.tr("footprint.col.footprint"))
         footprintCol.setCellValueFactory {
-            javafx.beans.property.SimpleStringProperty(it.value.footprintPath ?: "—")
+            javafx.beans.property.SimpleStringProperty(it.value.kicadFootprint ?: "—")
         }
         footprintCol.prefWidth = 200.0
 
@@ -248,7 +248,7 @@ class FootprintWindow : ProjectAware {
                         val updatedItems =
                             bomDoc.items.map { item ->
                                 if (item.bomnetId == selectedBomRow.bomnetId) {
-                                    item.copy(footprintPath = selectedFootprint.footprintPath.toString())
+                                    item.copy(kicadFootprint = selectedFootprint.kicadFootprint)
                                 } else {
                                     item
                                 }
@@ -263,7 +263,7 @@ class FootprintWindow : ProjectAware {
                     if (index >= 0) {
                         bomRows[index] =
                             selectedBomRow.copy(
-                                footprintPath = selectedFootprint.footprintPath.toString(),
+                                kicadFootprint = selectedFootprint.kicadFootprint,
                             )
                     }
                     statusLabel.text = "Footprint assigned: ${selectedFootprint.packageName}"

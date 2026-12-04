@@ -46,7 +46,7 @@ class FootprintParserTest {
         Files.writeString(footprintFile, kicadMod)
 
         val parser = FootprintParser()
-        val result = parser.parse(footprintFile)
+        val result = parser.parse(footprintFile, tempDir)
 
         assertNotNull(result)
         val r = result!!
@@ -89,7 +89,7 @@ class FootprintParserTest {
         Files.writeString(footprintFile, kicadMod10)
 
         val parser = FootprintParser()
-        val result = parser.parse(footprintFile)
+        val result = parser.parse(footprintFile, tempDir)
 
         assertNotNull(result)
         val r = result!!
@@ -105,7 +105,7 @@ class FootprintParserTest {
     @Test
     fun `parse returns null for non-existent file`() {
         val parser = FootprintParser()
-        val result = parser.parse(Path.of("/nonexistent/path/file.kicad_mod"))
+        val result = parser.parse(Path.of("/nonexistent/path/file.kicad_mod"), Path.of("/nonexistent"))
         assertNull(result)
     }
 
@@ -142,9 +142,9 @@ class FootprintParserTest {
     fun `filterFootprints filters by name`() {
         val footprints =
             listOf(
-                FootprintItem("Resistor_SMD:R_0805", "R_0805", "0805 resistor", "", "", tempDir, 2.0, 1.25),
-                FootprintItem("Capacitor_SMD:C_0603", "C_0603", "0603 capacitor", "", "", tempDir, 1.6, 0.9),
-                FootprintItem("QFP_LQFP:LQFP48", "LQFP48", "48-pin QFP", "", "", tempDir, 9.0, 9.0),
+                FootprintItem("Resistor_SMD:R_0805", "R_0805", "0805 resistor", "", "", tempDir, 2.0, 1.25, "Resistor_SMD:R_0805"),
+                FootprintItem("Capacitor_SMD:C_0603", "C_0603", "0603 capacitor", "", "", tempDir, 1.6, 0.9, "Capacitor_SMD:C_0603"),
+                FootprintItem("QFP_LQFP:LQFP48", "LQFP48", "48-pin QFP", "", "", tempDir, 9.0, 9.0, "QFP_LQFP:LQFP48"),
             )
 
         val filtered = FootprintLibrary.filterFootprints(footprints, "0805")
@@ -156,8 +156,8 @@ class FootprintParserTest {
     fun `filterFootprints filters by description`() {
         val footprints =
             listOf(
-                FootprintItem("Resistor_SMD:R_0805", "R_0805", "0805 resistor", "", "", tempDir, 2.0, 1.25),
-                FootprintItem("Capacitor_SMD:C_0603", "C_0603", "0603 capacitor", "", "", tempDir, 1.6, 0.9),
+                FootprintItem("Resistor_SMD:R_0805", "R_0805", "0805 resistor", "", "", tempDir, 2.0, 1.25, "Resistor_SMD:R_0805"),
+                FootprintItem("Capacitor_SMD:C_0603", "C_0603", "0603 capacitor", "", "", tempDir, 1.6, 0.9, "Capacitor_SMD:C_0603"),
             )
 
         val filtered = FootprintLibrary.filterFootprints(footprints, "capacitor")
@@ -169,8 +169,8 @@ class FootprintParserTest {
     fun `filterFootprints returns all when search is blank`() {
         val footprints =
             listOf(
-                FootprintItem("R1", "R1", "desc1", "", "", tempDir, 1.0, 1.0),
-                FootprintItem("R2", "R2", "desc2", "", "", tempDir, 1.0, 1.0),
+                FootprintItem("R1", "R1", "desc1", "", "", tempDir, 1.0, 1.0, "R1"),
+                FootprintItem("R2", "R2", "desc2", "", "", tempDir, 1.0, 1.0, "R2"),
             )
 
         val filtered = FootprintLibrary.filterFootprints(footprints, "")
