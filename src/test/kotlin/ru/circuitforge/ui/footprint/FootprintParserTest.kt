@@ -51,9 +51,8 @@ class FootprintParserTest {
         assertNotNull(result)
         val r = result!!
         assertEquals("R_0805", r.fileName)
-        // packageName comes from file name if PROPERTY "Footprint" not found
-        // The regex looks for PROPERTY "Footprint" "..." format
-        assertTrue(r.packageName in listOf("Resistor_SMD:R_0805", "R_0805"))
+        assertEquals("R_0805", r.packageName)
+        assertEquals("Resistor_SMD:R_0805", r.kicadFootprint)
         assertEquals("0805 SMD resistor", r.description)
         assertEquals("R1", r.reference)
         assertEquals("R_0805", r.value)
@@ -85,16 +84,19 @@ class FootprintParserTest {
             )
             """.trimIndent()
 
-        val footprintFile = tempDir.resolve("Arduino_Uno_R3_Shield.kicad_mod")
+        val arduinoDir = tempDir.resolve("Arduino.pretty")
+        Files.createDirectories(arduinoDir)
+        val footprintFile = arduinoDir.resolve("Arduino_Uno_R3_Shield.kicad_mod")
         Files.writeString(footprintFile, kicadMod10)
 
         val parser = FootprintParser()
-        val result = parser.parse(footprintFile, tempDir)
+        val result = parser.parse(footprintFile, arduinoDir)
 
         assertNotNull(result)
         val r = result!!
         assertEquals("Arduino_Uno_R3_Shield", r.fileName)
         assertEquals("Arduino_Uno_R3_Shield", r.packageName)
+        assertEquals("Arduino:Arduino_Uno_R3_Shield", r.kicadFootprint)
         assertEquals("https://docs.arduino.cc/hardware/uno-rev3", r.description)
         assertEquals("A**", r.reference)
         assertEquals("Arduino_Uno_R3_Shield", r.value)
@@ -107,6 +109,58 @@ class FootprintParserTest {
         val parser = FootprintParser()
         val result = parser.parse(Path.of("/nonexistent/path/file.kicad_mod"), Path.of("/nonexistent"))
         assertNull(result)
+    }
+
+    @Test
+    fun `parse returns null kicadFootprint for malformed file`() {
+        val kicadMod =
+            """
+            (version 20240108)
+            (generator pcbnew)
+            (layer "F.Cu")
+            (fp_text reference "R**" (at 0 0) (layer "F.SilkS"))
+            (pad 1 smd roundrect (at -0.75 0) (size 0.8 0.8) (layers "F.Cu"))
+            """.trimIndent()
+
+        val footprintFile = tempDir.resolve("Unknown.kicad_mod")
+        Files.writeString(footprintFile, kicadMod)
+
+        val parser = FootprintParser()
+        val result = parser.parse(footprintFile, tempDir)
+
+        assertNotNull(result)
+        val r = result!!
+        assertEquals("Unknown", r.fileName)
+        assertNull(r.kicadFootprint)
+    }
+
+    @Test
+    fun `KiCAD 10 format extracts kicadFootprint with library from directory`() {
+        val prettyDir = tempDir.resolve("Resistor_SMD.pretty")
+        Files.createDirectories(prettyDir)
+
+        val kicadMod10 =
+            """
+            (footprint "R_0603" (version 20240108) (generator pcbnew)
+              (layer "F.Cu")
+              (descr "0603 resistor")
+              (fp_text reference "R**" (at 0 0) (layer "F.SilkS"))
+              (fp_text value "R_0603" (at 0 0) (layer "F.Fab"))
+              (pad 1 smd roundrect (at -0.75 0) (size 0.8 0.8) (layers "F.Cu" "F.Paste" "F.Mask"))
+              (pad 2 smd roundrect (at 0.75 0) (size 0.8 0.8) (layers "F.Cu" "F.Paste" "F.Mask"))
+            )
+            """.trimIndent()
+
+        val footprintFile = prettyDir.resolve("R_0603.kicad_mod")
+        Files.writeString(footprintFile, kicadMod10)
+
+        val parser = FootprintParser()
+        val result = parser.parse(footprintFile, prettyDir)
+
+        assertNotNull(result)
+        val r = result!!
+        assertEquals("R_0603", r.fileName)
+        assertEquals("Resistor_SMD:R_0603", r.kicadFootprint)
     }
 
     @Test
@@ -142,9 +196,9 @@ class FootprintParserTest {
     fun `filterFootprints filters by name`() {
         val footprints =
             listOf(
-                FootprintItem("Resistor_SMD:R_0805", "R_0805", "0805 resistor", "", "", tempDir, 2.0, 1.25, "Resistor_SMD:R_0805"),
-                FootprintItem("Capacitor_SMD:C_0603", "C_0603", "0603 capacitor", "", "", tempDir, 1.6, 0.9, "Capacitor_SMD:C_0603"),
-                FootprintItem("QFP_LQFP:LQFP48", "LQFP48", "48-pin QFP", "", "", tempDir, 9.0, 9.0, "QFP_LQFP:LQFP48"),
+                FootprintItem("R_0805", "R_0805", "0805 resistor", "", "", tempDir, 2.0, 1.25, "Resistor_SMD:R_0805"),
+                FootprintItem("C_0603", "C_0603", "0603 capacitor", "", "", tempDir, 1.6, 0.9, "Capacitor_SMD:C_0603"),
+                FootprintItem("LQFP48", "LQFP48", "48-pin QFP", "", "", tempDir, 9.0, 9.0, "QFP_LQFP:LQFP48"),
             )
 
         val filtered = FootprintLibrary.filterFootprints(footprints, "0805")
@@ -156,8 +210,8 @@ class FootprintParserTest {
     fun `filterFootprints filters by description`() {
         val footprints =
             listOf(
-                FootprintItem("Resistor_SMD:R_0805", "R_0805", "0805 resistor", "", "", tempDir, 2.0, 1.25, "Resistor_SMD:R_0805"),
-                FootprintItem("Capacitor_SMD:C_0603", "C_0603", "0603 capacitor", "", "", tempDir, 1.6, 0.9, "Capacitor_SMD:C_0603"),
+                FootprintItem("R_0805", "R_0805", "0805 resistor", "", "", tempDir, 2.0, 1.25, "Resistor_SMD:R_0805"),
+                FootprintItem("C_0603", "C_0603", "0603 capacitor", "", "", tempDir, 1.6, 0.9, "Capacitor_SMD:C_0603"),
             )
 
         val filtered = FootprintLibrary.filterFootprints(footprints, "capacitor")
@@ -169,8 +223,8 @@ class FootprintParserTest {
     fun `filterFootprints returns all when search is blank`() {
         val footprints =
             listOf(
-                FootprintItem("R1", "R1", "desc1", "", "", tempDir, 1.0, 1.0, "R1"),
-                FootprintItem("R2", "R2", "desc2", "", "", tempDir, 1.0, 1.0, "R2"),
+                FootprintItem("R1", "R1", "desc1", "", "", tempDir, 1.0, 1.0, "Lib:R1"),
+                FootprintItem("R2", "R2", "desc2", "", "", tempDir, 1.0, 1.0, "Lib:R2"),
             )
 
         val filtered = FootprintLibrary.filterFootprints(footprints, "")

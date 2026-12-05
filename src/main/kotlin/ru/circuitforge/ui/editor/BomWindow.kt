@@ -12,6 +12,7 @@ import ru.circuitforge.i18n.I18n
 import ru.circuitforge.project.*
 import ru.circuitforge.ui.common.ProjectAware
 import ru.circuitforge.ui.common.UiUtils
+import ru.circuitforge.ui.common.setupEditableCell
 import java.nio.file.Path
 import java.util.UUID
 import java.util.concurrent.Executors
@@ -92,54 +93,7 @@ class BomWindow : ProjectAware {
         val refDesCol = TableColumn<BomRow, String>("Поз. обозначение")
         refDesCol.setCellValueFactory { javafx.beans.property.SimpleStringProperty(it.value.refDes) }
         refDesCol.prefWidth = 150.0
-        refDesCol.cellFactory =
-            javafx.util.Callback { _ ->
-                object : TableCell<BomRow, String>() {
-                    private val textField = TextField()
-
-                    init {
-                        textField.setOnAction {
-                            commitEdit(textField.text)
-                        }
-                        textField.focusedProperty().addListener { _, _, isFocused ->
-                            if (!isFocused) commitEdit(textField.text)
-                        }
-                    }
-
-                    override fun startEdit() {
-                        super.startEdit()
-                        textField.text = item ?: ""
-                        graphic = textField
-                        text = null
-                        textField.requestFocus()
-                        textField.selectAll()
-                    }
-
-                    override fun cancelEdit() {
-                        super.cancelEdit()
-                        text = item
-                        graphic = null
-                    }
-
-                    override fun updateItem(
-                        item: String?,
-                        empty: Boolean,
-                    ) {
-                        super.updateItem(item, empty)
-                        if (empty || item == null) {
-                            text = null
-                            graphic = null
-                        } else if (isEditing) {
-                            textField.text = item
-                            graphic = textField
-                            text = null
-                        } else {
-                            text = item
-                            graphic = null
-                        }
-                    }
-                }
-            }
+        refDesCol.setupEditableCell()
         refDesCol.setOnEditCommit { event ->
             val row = event.rowValue
             val newRefDes = event.newValue?.trim() ?: ""
@@ -163,54 +117,7 @@ class BomWindow : ProjectAware {
         val commentCol = TableColumn<BomRow, String>("Комментарий")
         commentCol.setCellValueFactory { javafx.beans.property.SimpleStringProperty(it.value.comment) }
         commentCol.prefWidth = 300.0
-        commentCol.cellFactory =
-            javafx.util.Callback { _ ->
-                object : TableCell<BomRow, String>() {
-                    private val textField = TextField()
-
-                    init {
-                        textField.setOnAction {
-                            commitEdit(textField.text)
-                        }
-                        textField.focusedProperty().addListener { _, _, isFocused ->
-                            if (!isFocused) commitEdit(textField.text)
-                        }
-                    }
-
-                    override fun startEdit() {
-                        super.startEdit()
-                        textField.text = item ?: ""
-                        graphic = textField
-                        text = null
-                        textField.requestFocus()
-                        textField.selectAll()
-                    }
-
-                    override fun cancelEdit() {
-                        super.cancelEdit()
-                        text = item
-                        graphic = null
-                    }
-
-                    override fun updateItem(
-                        item: String?,
-                        empty: Boolean,
-                    ) {
-                        super.updateItem(item, empty)
-                        if (empty || item == null) {
-                            text = null
-                            graphic = null
-                        } else if (isEditing) {
-                            textField.text = item
-                            graphic = textField
-                            text = null
-                        } else {
-                            text = item
-                            graphic = null
-                        }
-                    }
-                }
-            }
+        commentCol.setupEditableCell()
         commentCol.setOnEditCommit { event ->
             val row = event.rowValue
             val newComment = event.newValue?.trim() ?: ""

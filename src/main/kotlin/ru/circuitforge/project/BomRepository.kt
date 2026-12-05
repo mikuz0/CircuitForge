@@ -2,6 +2,9 @@ package ru.circuitforge.project
 
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import org.slf4j.LoggerFactory
 import java.nio.file.Files
 
@@ -22,7 +25,50 @@ object BomRepository {
         val bomPath = paths.bom
         return try {
             val content = Files.readString(bomPath)
-            json.decodeFromString(BomDocument.serializer(), content)
+            val json =
+                Json {
+                    prettyPrint = true
+                    ignoreUnknownKeys = true
+                }
+
+            val jsonElement = json.parseToJsonElement(content)
+            val root = jsonElement as? JsonObject ?: return BomDocument()
+            val itemsElement = root["items"] as? JsonArray ?: return BomDocument()
+
+            var needsSave = false
+            val migratedItems = mutableListOf<BomItem>()
+
+            for (itemElement in itemsElement) {
+                val itemObj = itemElement as? JsonObject ?: continue
+                val hasOldKey = "footprintPath" in itemObj
+                val hasNewKey = "kicadFootprint" in itemObj
+
+                if (hasOldKey && !hasNewKey) {
+                    // Мигрируем: копируем footprintPath → kicadFootprint
+                    val oldPath = itemObj["footprintPath"]?.toString()?.removePrefix("\"")?.removeSuffix("\"")
+                    val newItem =
+                        json.decodeFromJsonElement(BomItem.serializer(), itemElement)
+                            .copy(kicadFootprint = oldPath)
+                    migratedItems.add(newItem)
+                    needsSave = true
+                } else {
+                    migratedItems.add(json.decodeFromJsonElement(BomItem.serializer(), itemElement))
+                }
+            }
+
+            val bomDoc =
+                BomDocument(
+                    schemaVersion =
+                        root["schemaVersion"]?.let { (it as? JsonPrimitive)?.content?.toIntOrNull() } ?: 1,
+                    items = migratedItems,
+                )
+
+            if (needsSave) {
+                save(paths, bomDoc)
+                logger.info("Migrated BOM: footprintPath → kicadFootprint")
+            }
+
+            bomDoc
         } catch (e: Exception) {
             logger.warn("No BOM file found at $bomPath, using empty document", e)
             BomDocument()

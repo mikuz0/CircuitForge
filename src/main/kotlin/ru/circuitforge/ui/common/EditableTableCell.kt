@@ -6,29 +6,29 @@ import javafx.scene.control.TextField
 import javafx.util.Callback
 
 /**
- * Создаёт редактируемую ячейку с TextField для TableColumn<T, String>.
- * Автокоммит при Enter или потере фокуса.
+ * Создаёт cell factory для редактируемых текстовых колонок TableView.
+ * Коммит происходит при Enter или потере фокуса.
  */
 fun <T> TableColumn<T, String>.setupEditableCell() {
-    cellFactory =
-        Callback { _: TableColumn<T, String> ->
+    this.cellFactory =
+        Callback { _ ->
             object : TableCell<T, String>() {
-                private val tf = TextField()
+                private val textField = TextField()
 
                 init {
-                    tf.setOnAction { commitEdit(tf.text) }
-                    tf.focusedProperty().addListener { _, _, focused ->
-                        if (!focused) commitEdit(tf.text)
+                    textField.setOnAction { commitEdit(textField.text) }
+                    textField.focusedProperty().addListener { _, _, isFocused ->
+                        if (!isFocused) commitEdit(textField.text)
                     }
                 }
 
                 override fun startEdit() {
                     super.startEdit()
-                    tf.text = item ?: ""
-                    graphic = tf
+                    textField.text = item ?: ""
+                    graphic = textField
                     text = null
-                    tf.requestFocus()
-                    tf.selectAll()
+                    textField.requestFocus()
+                    textField.selectAll()
                 }
 
                 override fun cancelEdit() {
@@ -46,8 +46,8 @@ fun <T> TableColumn<T, String>.setupEditableCell() {
                         text = null
                         graphic = null
                     } else if (isEditing) {
-                        tf.text = item
-                        graphic = tf
+                        textField.text = item
+                        graphic = textField
                         text = null
                     } else {
                         text = item

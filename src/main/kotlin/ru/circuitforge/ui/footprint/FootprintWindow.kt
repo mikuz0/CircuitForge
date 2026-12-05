@@ -1,6 +1,10 @@
 package ru.circuitforge.ui.footprint
 
+import javafx.beans.property.SimpleObjectProperty
 import javafx.collections.FXCollections
+import javafx.concurrent.Service
+import javafx.concurrent.Task
+import javafx.concurrent.Worker.State
 import javafx.geometry.Insets
 import javafx.geometry.Pos
 import javafx.scene.Scene
@@ -62,6 +66,23 @@ class FootprintWindow : ProjectAware {
 
     // SVG converter
     private val svgConverter = FootprintSvgConverter()
+
+    // Property для хранения текущего выбранного footprint (для async preview)
+    private val currentFootprint = SimpleObjectProperty<FootprintItem?>(null)
+
+    // Service для async SVG preview
+    private val svgPreviewService =
+        object : Service<Pane>() {
+            override fun createTask(): Task<Pane> {
+                return object : Task<Pane>() {
+                    override fun call(): Pane {
+                        val item = currentFootprint.value ?: return Pane()
+                        val svgString = svgConverter.convertToSvg(item.footprintPath)
+                        return svgParser.parse(svgString, 500.0, 400.0)
+                    }
+                }
+            }
+        }
 
     init {
         stage.title = I18n.tr("footprint.window.title")
@@ -152,7 +173,24 @@ class FootprintWindow : ProjectAware {
         footprintTable.columns.setAll(nameCol, packageCol, descCol)
         footprintTable.items = filteredFootprints
         footprintTable.selectionModel.selectedItemProperty().addListener { _, _, selected ->
-            selected?.let { previewFootprint(it) }
+            currentFootprint.set(selected)
+            svgPreviewService.reset()
+            if (svgPreviewService.state != State.RUNNING) {
+                javafx.application.Platform.runLater { svgPreviewService.start() }
+            }
+        }
+
+        svgPreviewService.stateProperty().addListener { _, _, newState ->
+            if (newState == State.SUCCEEDED) {
+                javafx.application.Platform.runLater {
+                    previewPane.children.setAll(svgPreviewService.value)
+                }
+            } else if (newState == State.FAILED) {
+                javafx.application.Platform.runLater {
+                    previewPane.children.clear()
+                    logger.error("SVG preview failed", svgPreviewService.exception)
+                }
+            }
         }
     }
 
@@ -240,6 +278,15 @@ class FootprintWindow : ProjectAware {
             return
         }
 
+        val kp = selectedFootprint.kicadFootprint
+        if (kp.isNullOrEmpty()) {
+            statusLabel.text = "Footprint has no library association"
+            statusLabel.style = "-fx-text-fill: orange;"
+            return
+        }
+
+        val selectedBomnetId = selectedBomRow.bomnetId
+
         val task =
             object : javafx.concurrent.Task<Unit>() {
                 override fun call() {
@@ -247,8 +294,8 @@ class FootprintWindow : ProjectAware {
                         val bomDoc = BomRepository.load(paths)
                         val updatedItems =
                             bomDoc.items.map { item ->
-                                if (item.bomnetId == selectedBomRow.bomnetId) {
-                                    item.copy(kicadFootprint = selectedFootprint.kicadFootprint)
+                                if (item.bomnetId == selectedBomnetId) {
+                                    item.copy(kicadFootprint = kp)
                                 } else {
                                     item
                                 }
@@ -263,7 +310,7 @@ class FootprintWindow : ProjectAware {
                     if (index >= 0) {
                         bomRows[index] =
                             selectedBomRow.copy(
-                                kicadFootprint = selectedFootprint.kicadFootprint,
+                                kicadFootprint = kp,
                             )
                     }
                     statusLabel.text = "Footprint assigned: ${selectedFootprint.packageName}"

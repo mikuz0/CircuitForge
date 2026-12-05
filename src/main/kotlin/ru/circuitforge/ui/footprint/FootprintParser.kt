@@ -16,7 +16,7 @@ data class FootprintItem(
     val footprintPath: Path,
     val widthMm: Double = 0.0,
     val heightMm: Double = 0.0,
-    val kicadFootprint: String,
+    val kicadFootprint: String? = null,
 )
 
 /**
@@ -68,8 +68,11 @@ class FootprintParser {
             // KiCAD 10+: (footprint "Name" → библиотека из имени директории .pretty
             val libraryName = dir.fileName.toString().removeSuffix(".pretty")
             val kicadFootprint =
-                moduleMatch?.groupValues?.get(1)
-                    ?: "$libraryName:$fileName"
+                when {
+                    moduleMatch != null -> moduleMatch.groupValues[1]
+                    footprintMatch != null -> "$libraryName:$fileName"
+                    else -> null // Не можем определить Library:Name
+                }
 
             // Вычисляем bounding box из позиций пинов и drawing-элементов
             val bbox = computeBoundingBox(content)
