@@ -81,6 +81,7 @@ class ProjectsView {
     private val componentsBtn = Button()
     private val schematicBtn = Button()
     private val footprintBtn = Button()
+    private val kicadExportBtn = Button()
 
     // Callback-свойства
     var onBomClick: (() -> Unit)? = null
@@ -88,6 +89,7 @@ class ProjectsView {
     var onComponentsClick: (() -> Unit)? = null
     var onSchematicClick: (() -> Unit)? = null
     var onFootprintClick: (() -> Unit)? = null
+    var onKiCadExportClick: (() -> Unit)? = null
     var onSettingsApplied: ((SettingsDialog.SettingsResult) -> Unit)? = null
     var onRecentProjectClick: ((String) -> Unit)? = null
 
@@ -136,7 +138,7 @@ class ProjectsView {
 
             // Кнопки модулей
             val moduleButtons =
-                HBox(10.0, bomBtn, netsBtn, componentsBtn, schematicBtn, footprintBtn).apply {
+                HBox(10.0, bomBtn, netsBtn, componentsBtn, schematicBtn, footprintBtn, kicadExportBtn).apply {
                     alignment = Pos.CENTER_LEFT
                     padding = Insets(5.0)
                     style = "-fx-background-color: #f0f0f0; -fx-padding: 5;"
@@ -215,6 +217,7 @@ class ProjectsView {
         componentsBtn.text = I18n.tr("projects.btn.components")
         schematicBtn.text = I18n.tr("projects.btn.schematic")
         footprintBtn.text = I18n.tr("projects.btn.footprint")
+        kicadExportBtn.text = I18n.tr("projects.btn.kicad")
     }
 
     /** Устанавливает контроллер и подписывает кнопки. */
@@ -224,6 +227,7 @@ class ProjectsView {
         componentsBtn.setOnAction { onComponentsClick?.invoke() }
         schematicBtn.setOnAction { onSchematicClick?.invoke() }
         footprintBtn.setOnAction { onFootprintClick?.invoke() }
+        kicadExportBtn.setOnAction { onKiCadExportClick?.invoke() }
 
         // При клике на файл в дереве — открыть в редакторе
         fileTree.selectionModel.selectedItemProperty().addListener { _, _, selected ->
@@ -368,5 +372,6 @@ class ProjectsView {
         componentsBtn.isDisable = !enabled
         schematicBtn.isDisable = !enabled
         footprintBtn.isDisable = !enabled
+        kicadExportBtn.isDisable = !enabled
     }
 }

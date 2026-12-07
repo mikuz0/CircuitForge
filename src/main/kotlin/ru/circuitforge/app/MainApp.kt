@@ -10,7 +10,10 @@ import ru.circuitforge.ui.editor.BomWindow
 import ru.circuitforge.ui.footprint.FootprintWindow
 import ru.circuitforge.ui.nets.NetWindow
 import ru.circuitforge.ui.projects.ProjectsController
+import ru.circuitforge.project.ExportResult
+import ru.circuitforge.project.KiCadExportRepository
 import ru.circuitforge.project.ProjectFileTree
+import ru.circuitforge.project.ProjectPaths
 import ru.circuitforge.project.ProjectRepository
 import ru.circuitforge.ui.projects.ProjectSelectionDialog
 import ru.circuitforge.ui.projects.ProjectsView
@@ -60,6 +63,7 @@ class MainApp : Application() {
         view.onComponentsClick = { openModule("components") }
         view.onSchematicClick = { openModule("schematic") }
         view.onFootprintClick = { openModule("footprint") }
+        view.onKiCadExportClick = { exportToKiCad() }
 
         // Загружаем недавние проекты из настроек
         val recentProjects = controller.getRecentProjects()
@@ -253,6 +257,42 @@ class MainApp : Application() {
         moduleWindows.add(moduleStage)
 
         moduleStage.show()
+    }
+
+    /** Экспортирует текущий проект в KiCAD формат. */
+    private fun exportToKiCad() {
+        val projectPath =
+            currentProjectPath ?: run {
+                view.setStatus(I18n.tr("projects.select.first"), true)
+                return
+            }
+
+        val task =
+            object : javafx.concurrent.Task<ExportResult>() {
+                override fun call(): ExportResult {
+                    val project = ProjectRepository.load(projectPath.resolve("project.cfproj"))
+                    val paths = ProjectPaths(projectPath, project.machineName)
+                    return KiCadExportRepository.export(paths, project.name)
+                }
+
+                override fun succeeded() {
+                    val result = value
+                    view.setStatus(
+                        "KiCAD export: ${result.componentCount} components to ${result.pcbPath.fileName}",
+                    )
+                    if (result.warnings.isNotEmpty()) {
+                        logger.warn("KiCAD export warnings: ${result.warnings.joinToString("; ")}")
+                    }
+                    view.openFile(result.netPath)
+                }
+
+                override fun failed() {
+                    view.setStatus("KiCAD export failed: ${exception?.message}", true)
+                    logger.error("KiCAD export failed", exception)
+                }
+            }
+
+        executor.submit(task)
     }
 
     override fun stop() {
