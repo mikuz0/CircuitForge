@@ -9,7 +9,10 @@ import javafx.scene.control.*
 import javafx.scene.layout.*
 import javafx.stage.Modality
 import javafx.stage.Stage
+import javafx.util.Callback
+import ru.circuitforge.app.KiCADPathDetector
 import ru.circuitforge.i18n.I18n
+import ru.circuitforge.ui.common.UiUtils
 
 /**
  * Диалог настроек приложения.
@@ -26,11 +29,7 @@ class SettingsDialog {
     companion object {
         /**
          * Показывает модальное окно настроек и возвращает результат.
-         * @param parentWindow родительское окно для модальности (nullable)
-         * @param initialWorkspace начальный путь рабочей области
-         * @param initialLocale начальный язык
-         * @param initialKicadPaths начальные пути к библиотекам KiCAD
-         * @return SettingsResult при OK, null при Cancel
+         * @return результат настроек, или null, если пользователь отменил.
          */
         fun showAndEdit(
             parentWindow: javafx.stage.Window?,
@@ -44,7 +43,7 @@ class SettingsDialog {
                     initModality(Modality.WINDOW_MODAL)
                 }
 
-            // Поля настроек
+            // --- Поля настроек ---
             val workspaceField =
                 TextField(initialWorkspace ?: "").apply {
                     isEditable = false
@@ -65,21 +64,46 @@ class SettingsDialog {
                 ListView(kicadPathsList).apply {
                     prefHeight = 150.0
                     minWidth = 300.0
+                    cellFactory =
+                        Callback { _ ->
+                            object : ListCell<String>() {
+                                override fun updateItem(
+                                    item: String?,
+                                    empty: Boolean,
+                                ) {
+                                    super.updateItem(item, empty)
+                                    if (empty || item == null) {
+                                        text = null
+                                        style = ""
+                                    } else {
+                                        text = item
+                                        if (KiCADPathDetector.isStandardPath(item)) {
+                                            style = "-fx-text-fill: #2e7d32;"
+                                        } else {
+                                            style = ""
+                                        }
+                                    }
+                                }
+                            }
+                        }
                 }
+
             val addKicadPathText = I18n.tr("settings.kicad.add") ?: "Add"
             val removeKicadPathText = I18n.tr("settings.kicad.remove") ?: "Remove"
+            val autoScanText = I18n.tr("settings.kicad.auto_scan") ?: "Auto-scan"
             val addKicadPathBtn = Button(addKicadPathText)
             val removeKicadPathBtn = Button(removeKicadPathText)
+            val autoScanBtn = Button(autoScanText)
 
-            // Поля создания проекта
+            // --- Поля создания проекта ---
             val newProjectNameField =
                 TextField().apply {
                     minWidth = 200.0
                 }
-            val createProjectText = "Create"
+            val createProjectText = I18n.tr("settings.new_project.create") ?: "Create"
             val createProjectBtn = Button(createProjectText)
 
-            // Обработчики
+            // --- Обработчики ---
             var result: SettingsResult? = null
 
             chooseWorkspaceBtn.setOnAction {
@@ -111,12 +135,48 @@ class SettingsDialog {
                 }
             }
 
-            createProjectBtn.setOnAction {
-                val projectName = newProjectNameField.text.trim()
-                if (projectName.isNotBlank()) {
-                    // Помечаем что нужно создать проект с таким именем
-                    // Реальное создание произойдёт в MainApp после закрытия диалога
-                    newProjectNameField.text = projectName
+            autoScanBtn.setOnAction {
+                val foundPaths = KiCADPathDetector.detectStandardPaths()
+                if (foundPaths.isEmpty()) {
+                    UiUtils.infoAlert(
+                        I18n.tr("settings.kicad.auto_scan.title"),
+                        I18n.tr("settings.kicad.auto_scan.not_found"),
+                        I18n.tr("settings.kicad.auto_scan.not_found.text"),
+                    )
+                    return@setOnAction
+                }
+
+                val listView =
+                    ListView<String>().apply {
+                        items.setAll(foundPaths)
+                        selectionModel.selectionMode = javafx.scene.control.SelectionMode.MULTIPLE
+                        prefHeight = 250.0
+                        minWidth = 400.0
+                    }
+
+                val dialogPane =
+                    DialogPane().apply {
+                        headerText = "Found ${foundPaths.size} KiCAD library paths:"
+                        content = VBox(10.0, Label("Select libraries to add:"), listView)
+                        buttonTypes.addAll(ButtonType.OK, ButtonType.CANCEL)
+                    }
+
+                val dialog =
+                    Dialog<ButtonType>().apply {
+                        initOwner(stage)
+                        this.dialogPane = dialogPane
+                        width = 500.0
+                        height = 400.0
+                    }
+
+                val dialogResult = dialog.showAndWait()
+                if (dialogResult.orElse(null) == ButtonType.OK) {
+                    val selectedPaths = listView.selectionModel.selectedItems
+                    for (path in selectedPaths) {
+                        if (!kicadPathsList.contains(path)) {
+                            kicadPathsList.add(path)
+                        }
+                    }
                 }
             }
 
@@ -148,7 +208,7 @@ class SettingsDialog {
                 stage.close()
             }
 
-            // Сборка UI
+            // --- Сборка UI ---
             val buttonBar =
                 HBox(10.0, okButton, cancelButton).apply {
                     alignment = Pos.CENTER_RIGHT
@@ -156,7 +216,7 @@ class SettingsDialog {
                 }
 
             val kicadPathButtons =
-                HBox(10.0, addKicadPathBtn, removeKicadPathBtn).apply {
+                HBox(10.0, autoScanBtn, addKicadPathBtn, removeKicadPathBtn).apply {
                     alignment = Pos.CENTER_LEFT
                 }
 

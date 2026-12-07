@@ -216,6 +216,8 @@ class AddConnectionDialog(
                         promptText = "—"
                     }
 
+                private var currentListener: ChangeListener<PinDisplay>? = null
+
                 init {
                     comboBox.cellFactory =
                         javafx.util.Callback {
@@ -248,21 +250,25 @@ class AddConnectionDialog(
                                 comboBox.promptText = I18n.tr("nets.dialog.add.connection.pin.not.found")
                                     ?: "<компонент не найден>"
                             } else {
-                                if (comboBox.items.isEmpty()) {
-                                    comboBox.items.setAll(pins)
-                                }
+                                // Очищаем старые элементы перед добавлением новых (ячейки TableView переиспользуются)
+                                comboBox.items.clear()
+                                comboBox.items.setAll(pins)
                             }
 
                             // Устанавливаем текущее выбранное значение
                             val currentPin = selectedPins[refDes]
                             comboBox.selectionModel.select(currentPin)
 
-                            // Создаём слушатель (при пересоздании ячейки старый listener автоматически detached)
+                            // Удаляем старый слушатель перед добавлением нового
+                            currentListener?.let {
+                                comboBox.selectionModel.selectedItemProperty().removeListener(it)
+                            }
                             val listener =
                                 ChangeListener<PinDisplay> { _, _, newValue ->
                                     selectedPins[refDes] = newValue
                                     updateAddButtonState()
                                 }
+                            currentListener = listener
                             comboBox.selectionModel.selectedItemProperty().addListener(listener)
 
                             graphic = comboBox

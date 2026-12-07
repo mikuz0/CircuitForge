@@ -41,6 +41,19 @@ object UiUtils {
         alert.showAndWait()
     }
 
+    /** Shows an information alert dialog. */
+    fun infoAlert(
+        title: String,
+        header: String?,
+        content: String,
+    ) {
+        val alert = Alert(AlertType.INFORMATION)
+        alert.title = title
+        alert.headerText = header
+        alert.contentText = content
+        alert.showAndWait()
+    }
+
     /** Shows a confirmation dialog and returns true if user confirmed. */
     fun confirmAlert(
         title: String,
