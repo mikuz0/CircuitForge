@@ -366,6 +366,7 @@ class NetWindow : ProjectAware {
             val currentNet = nets[selectedNetIndex]
             val updatedNet = currentNet.copy(connections = currentNet.connections + connection)
             nets[selectedNetIndex] = updatedNet
+            netList[selectedNetIndex] = updatedNet
             connectionsList.setAll(updatedNet.connections.toList())
             markDirty()
             refreshMatrix()
@@ -373,6 +374,10 @@ class NetWindow : ProjectAware {
 
             // Автоматически сохраняем
             saveNetsAsync()
+
+            // Обновить кэш имён портов и перерисовать таблицу
+            loadPortNamesCache()
+            connectionsTable.refresh()
         }.show()
     }
 
@@ -383,9 +388,12 @@ class NetWindow : ProjectAware {
         val updatedNets = currentNet.connections.filter { it != selected }
         val updatedNet = currentNet.copy(connections = updatedNets)
         nets[selectedNetIndex] = updatedNet
+        netList[selectedNetIndex] = updatedNet
         connectionsList.setAll(updatedNet.connections.toList())
         markDirty()
         refreshMatrix()
+        loadPortNamesCache()
+        connectionsTable.refresh()
         logger.info("Connection deleted: ${selected.refDes}.${selected.pinNumber}")
     }
 
@@ -492,7 +500,9 @@ class NetWindow : ProjectAware {
                 currentNet.connections.filter { it != existingConn }
             }
 
-        nets[netIndex] = currentNet.copy(connections = newConnections)
+        val updatedNet = currentNet.copy(connections = newConnections)
+        nets[netIndex] = updatedNet
+        netList[netIndex] = updatedNet
 
         // Обновляем таблицу соединений (вкладка 1), если эта цепь выбрана
         if (selectedNetIndex == netIndex) {
