@@ -10,9 +10,9 @@ import java.nio.file.Path
  * Результат экспорта в KiCAD.
  */
 data class ExportResult(
-    val pcbPath: Path,
-    val proPath: Path,
-    val netPath: Path,
+    val pcbPath: Path?,
+    val proPath: Path?,
+    val netPath: Path?,
     val warnings: List<String>,
     val componentCount: Int,
 )
@@ -50,11 +50,13 @@ object KiCadExportRepository {
      *
      * @param paths пути к файлам проекта
      * @param projectName имя проекта (для .kicad_pro)
+     * @param options выбор файлов для экспорта
      * @result результат экспорта с путями и предупреждениями
      */
     fun export(
         paths: ProjectPaths,
         projectName: String,
+        options: ru.circuitforge.ui.projects.KiCadExportDialog.ExportOptions,
     ): ExportResult {
         val exportsDir = paths.exportsDir
         Files.createDirectories(exportsDir)
@@ -129,15 +131,38 @@ object KiCadExportRepository {
         }
 
         // Генерируем .kicad_pro
-        val proPath = exportsDir.resolve("$projectName.kicad_pro")
-        writeKiCadPro(proPath, projectName, netDoc)
+        val proPath =
+            if (options.exportPro) {
+                val path = exportsDir.resolve("$projectName.kicad_pro")
+
+                writeKiCadPro(path, projectName, netDoc)
+                path
+            } else {
+                null
+            }
 
         // Генерируем .kicad_pcb
-        val pcbPath = exportsDir.resolve("$projectName.kicad_pcb")
-        writeKiCadPcb(pcbPath, projectName, netDoc, exportedModules)
+        val pcbPath =
+            if (options.exportPcb) {
+                val path = exportsDir.resolve("$projectName.kicad_pcb")
+
+                writeKiCadPcb(path, projectName, netDoc, exportedModules)
+                path
+            } else {
+                null
+            }
 
         // Генерируем .net (KiCAD netlist)
-        val netPath = KiCadNetlistGenerator.generate(paths, projectName, paths.projectDir.toString())
+        val netPath =
+            if (options.exportNet) {
+                KiCadNetlistGenerator.generate(
+                    paths,
+                    projectName,
+                    paths.projectDir.toString(),
+                )
+            } else {
+                null
+            }
 
         logger.info(
             "KiCAD export: ${exportedModules.size} modules, ${warnings.size} warnings -> $exportsDir",

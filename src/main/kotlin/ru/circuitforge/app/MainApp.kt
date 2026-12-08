@@ -15,6 +15,7 @@ import ru.circuitforge.project.KiCadExportRepository
 import ru.circuitforge.project.ProjectFileTree
 import ru.circuitforge.project.ProjectPaths
 import ru.circuitforge.project.ProjectRepository
+import ru.circuitforge.ui.projects.KiCadExportDialog
 import ru.circuitforge.ui.projects.ProjectSelectionDialog
 import ru.circuitforge.ui.projects.ProjectsView
 import ru.circuitforge.ui.schematic.SchematicWindow
@@ -267,23 +268,36 @@ class MainApp : Application() {
                 return
             }
 
+        // Показать диалог выбора файлов
+        val options = KiCadExportDialog.showAndChoose(parentWindow = null) ?: return
+
+        // Валидация: хотя бы один файл должен быть выбран
+        if (!options.exportPro && !options.exportPcb && !options.exportNet) {
+            view.setStatus(I18n.tr("kicad.export.no.files.selected"), true)
+            return
+        }
+
         val task =
             object : javafx.concurrent.Task<ExportResult>() {
                 override fun call(): ExportResult {
                     val project = ProjectRepository.load(projectPath.resolve("project.cfproj"))
                     val paths = ProjectPaths(projectPath, project.machineName)
-                    return KiCadExportRepository.export(paths, project.name)
+                    return KiCadExportRepository.export(paths, project.name, options)
                 }
 
                 override fun succeeded() {
                     val result = value
+                    val exportedFiles = listOfNotNull(result.proPath, result.pcbPath, result.netPath).size
                     view.setStatus(
-                        "KiCAD export: ${result.componentCount} components to ${result.pcbPath.fileName}",
+                        "KiCAD export: $exportedFiles files (${result.componentCount} components)",
                     )
                     if (result.warnings.isNotEmpty()) {
                         logger.warn("KiCAD export warnings: ${result.warnings.joinToString("; ")}")
                     }
-                    view.openFile(result.netPath)
+                    // Открыть .net если выбран и существует
+                    if (options.exportNet && result.netPath != null) {
+                        view.openFile(result.netPath)
+                    }
                 }
 
                 override fun failed() {

@@ -2,6 +2,7 @@ package ru.circuitforge.project
 
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
+import ru.circuitforge.ui.projects.KiCadExportDialog
 import java.nio.file.Files
 import java.nio.file.Path
 import kotlin.test.assertEquals
@@ -194,7 +195,8 @@ class KiCadExportRepositoryTest {
     @Test
     fun `testExportMinimalProject`() {
         val paths = createTestProject()
-        val result = KiCadExportRepository.export(paths, "test_project")
+        val options = KiCadExportDialog.ExportOptions(true, true, true)
+        val result = KiCadExportRepository.export(paths, "test_project", options)
 
         // Verify output files exist
         assertNotNull(result.pcbPath)
@@ -229,7 +231,8 @@ class KiCadExportRepositoryTest {
     @Test
     fun `testExportSkipsMissingFootprint`() {
         val paths = createTestProject()
-        val result = KiCadExportRepository.export(paths, "test_project")
+        val options = KiCadExportDialog.ExportOptions(true, true, true)
+        val result = KiCadExportRepository.export(paths, "test_project", options)
 
         // Should have exactly one warning
         assertEquals(1, result.warnings.size)
@@ -245,7 +248,8 @@ class KiCadExportRepositoryTest {
     @Test
     fun `testExportNetlistWithConnections`() {
         val paths = createTestProject()
-        val result = KiCadExportRepository.export(paths, "test_project")
+        val options = KiCadExportDialog.ExportOptions(true, true, true)
+        val result = KiCadExportRepository.export(paths, "test_project", options)
 
         val netContent = Files.readString(result.netPath)
 
@@ -264,7 +268,8 @@ class KiCadExportRepositoryTest {
     @Test
     fun `testExportKiCadProJson`() {
         val paths = createTestProject()
-        val result = KiCadExportRepository.export(paths, "test_project")
+        val options = KiCadExportDialog.ExportOptions(true, true, true)
+        val result = KiCadExportRepository.export(paths, "test_project", options)
 
         val proContent = Files.readString(result.proPath)
 
@@ -296,7 +301,8 @@ class KiCadExportRepositoryTest {
         )
 
         val paths = ProjectPaths(projectDir, "empty_project")
-        val result = KiCadExportRepository.export(paths, "empty_project")
+        val options = KiCadExportDialog.ExportOptions(true, true, true)
+        val result = KiCadExportRepository.export(paths, "empty_project", options)
 
         // Should export 0 components without error
         assertEquals(0, result.componentCount)
