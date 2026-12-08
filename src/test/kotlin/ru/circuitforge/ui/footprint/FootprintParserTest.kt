@@ -274,4 +274,65 @@ class FootprintParserTest {
         assertTrue(svg.contains("<path"), "SVG should contain <path> for arcs. Actual: $svg")
         assertTrue(svg.contains("<circle"), "SVG should contain <circle>. Actual: $svg")
     }
+
+    @Test
+    fun `svgConverter generates valid SVG that can be parsed`() {
+        val converter = FootprintSvgConverter()
+        val kicadMod =
+            """
+            (module Resistor_SMD:R_0805 (layer F.Cu)
+             (fp_line (start -1.2 -0.6) (end 1.2 -0.6) (layer F.Fab) (width 0.1))
+             (fp_line (start -1.2 0.6) (end 1.2 0.6) (layer F.Fab) (width 0.1))
+             (pad 1 smd roundrect (at -1 0) (size 1.1 1.2) (layers F.Cu F.Paste F.Mask))
+             (pad 2 smd roundrect (at 1 0) (size 1.1 1.2) (layers F.Cu F.Paste F.Mask))
+            )
+            """.trimIndent()
+
+        val footprintFile = tempDir.resolve("R_0805.kicad_mod")
+        Files.writeString(footprintFile, kicadMod)
+
+        val svg = converter.convertToSvg(footprintFile)
+
+        // Проверяем валидную структуру SVG
+        assertTrue(svg.startsWith("<?xml"), "SVG should start with XML declaration")
+        assertTrue(svg.contains("viewBox=\"0 0"), "SVG viewBox should start at 0 0. Actual: $svg")
+        assertTrue(svg.contains("</svg>"), "SVG should have closing tag")
+        assertTrue(svg.contains("<rect"), "SVG should contain pads")
+
+        // Проверяем, что viewBox не содержит отрицательных значений
+        val viewBoxMatch = Regex("viewBox=\"([^\"]+)\"").find(svg)
+        assertNotNull(viewBoxMatch, "SVG should have viewBox attribute")
+        val viewBox = viewBoxMatch!!.groupValues[1]
+        val parts = viewBox.split(" ").map { it.toDouble() }
+        assertTrue(parts[0] >= 0 && parts[1] >= 0, "viewBox origin should be non-negative: $viewBox")
+    }
+
+    @Test
+    fun `svgConverter handles KiCAD 10 format`() {
+        val converter = FootprintSvgConverter()
+        val kicadMod10 =
+            """
+            (footprint "R_0603" (version 20240108) (generator pcbnew)
+              (layer "F.Cu")
+              (descr "0603 resistor")
+              (fp_text reference "R**" (at 0 -3) (layer "F.SilkS"))
+              (fp_text value "R_0603" (at 0 3) (layer "F.Fab"))
+              (fp_line (start -1.2 -0.6) (end 1.2 -0.6) (layer "F.Fab") (width 0.1))
+              (fp_line (start -1.2 0.6) (end 1.2 0.6) (layer "F.Fab") (width 0.1))
+              (pad 1 smd roundrect (at -0.75 0) (size 0.8 0.8) (layers "F.Cu" "F.Paste" "F.Mask"))
+              (pad 2 smd roundrect (at 0.75 0) (size 0.8 0.8) (layers "F.Cu" "F.Paste" "F.Mask"))
+            )
+            """.trimIndent()
+
+        val prettyDir = tempDir.resolve("Resistor_SMD.pretty")
+        Files.createDirectories(prettyDir)
+        val footprintFile = prettyDir.resolve("R_0603.kicad_mod")
+        Files.writeString(footprintFile, kicadMod10)
+
+        val svg = converter.convertToSvg(footprintFile)
+
+        assertTrue(svg.contains("<svg"))
+        assertTrue(svg.contains("viewBox=\"0 0"))
+        assertTrue(svg.contains("<rect"))
+    }
 }

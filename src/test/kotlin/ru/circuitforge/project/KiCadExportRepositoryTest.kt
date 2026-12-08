@@ -29,105 +29,116 @@ class KiCadExportRepositoryTest {
         Files.createDirectories(componentsDir)
 
         // Create a simple resistor component
-        val resistor = Component(
-            id = "resistor-id-001",
-            componentClass = "resistor",
-            name = "Resistor 10k",
-            description = "10k Ohm resistor",
-            refPrefix = "R",
-            refDes = "R1",
-            ports = listOf(
-                Port(number = 1, pinNumber = "1", name = "Pin1"),
-                Port(number = 2, pinNumber = "2", name = "Pin2"),
-            ),
-            mainProperties = listOf(
-                Property(key = "resistance", value = "10000"),
-                Property(key = "package", value = "0603"),
-            ),
-        )
+        val resistor =
+            Component(
+                id = "resistor-id-001",
+                componentClass = "resistor",
+                name = "Resistor 10k",
+                description = "10k Ohm resistor",
+                refPrefix = "R",
+                refDes = "R1",
+                ports =
+                    listOf(
+                        Port(number = 1, pinNumber = "1", name = "Pin1"),
+                        Port(number = 2, pinNumber = "2", name = "Pin2"),
+                    ),
+                mainProperties =
+                    listOf(
+                        Property(key = "resistance", value = "10000"),
+                        Property(key = "package", value = "0603"),
+                    ),
+            )
         ComponentRepository.save(
             componentsDir.resolve("resistor.cfcomp"),
             resistor,
         )
 
         // Create a capacitor component
-        val capacitor = Component(
-            id = "capacitor-id-001",
-            componentClass = "capacitor",
-            name = "Capacitor 100nF",
-            description = "100nF capacitor",
-            refPrefix = "C",
-            refDes = "C1",
-            ports = listOf(
-                Port(number = 1, pinNumber = "1", name = "Pin1"),
-                Port(number = 2, pinNumber = "2", name = "Pin2"),
-            ),
-            mainProperties = listOf(
-                Property(key = "capacitance", value = "100"),
-                Property(key = "package", value = "0603"),
-            ),
-        )
+        val capacitor =
+            Component(
+                id = "capacitor-id-001",
+                componentClass = "capacitor",
+                name = "Capacitor 100nF",
+                description = "100nF capacitor",
+                refPrefix = "C",
+                refDes = "C1",
+                ports =
+                    listOf(
+                        Port(number = 1, pinNumber = "1", name = "Pin1"),
+                        Port(number = 2, pinNumber = "2", name = "Pin2"),
+                    ),
+                mainProperties =
+                    listOf(
+                        Property(key = "capacitance", value = "100"),
+                        Property(key = "package", value = "0603"),
+                    ),
+            )
         ComponentRepository.save(
             componentsDir.resolve("capacitor.cfcomp"),
             capacitor,
         )
 
         // Create a component without footprint (for testing skip)
-        val noFootprint = Component(
-            id = "no-footprint-id-001",
-            componentClass = "inductor",
-            name = "Inductor 10uH",
-            description = "10uH inductor",
-            refPrefix = "L",
-            refDes = "L1",
-            ports = listOf(
-                Port(number = 1, pinNumber = "1", name = "Pin1"),
-                Port(number = 2, pinNumber = "2", name = "Pin2"),
-            ),
-            mainProperties = listOf(
-                Property(key = "inductance", value = "10"),
-                Property(key = "package", value = "0603"),
-            ),
-        )
+        val noFootprint =
+            Component(
+                id = "no-footprint-id-001",
+                componentClass = "inductor",
+                name = "Inductor 10uH",
+                description = "10uH inductor",
+                refPrefix = "L",
+                refDes = "L1",
+                ports =
+                    listOf(
+                        Port(number = 1, pinNumber = "1", name = "Pin1"),
+                        Port(number = 2, pinNumber = "2", name = "Pin2"),
+                    ),
+                mainProperties =
+                    listOf(
+                        Property(key = "inductance", value = "10"),
+                        Property(key = "package", value = "0603"),
+                    ),
+            )
         ComponentRepository.save(
             componentsDir.resolve("inductor.cfcomp"),
             noFootprint,
         )
 
         // BOM with 3 items (one without footprint)
-        val bomDoc = BomDocument(
-            schemaVersion = 1,
-            items = listOf(
-                BomItem(
-                    bomnetId = "node-1",
-                    number = 1,
-                    componentId = "resistor-id-001",
-                    componentSlug = "resistor",
-                    description = "R1",
-                    comment = "10k",
-                    kicadFootprint = "Resistors_Rounded:S_0402",
-                ),
-                BomItem(
-                    bomnetId = "node-2",
-                    number = 2,
-                    componentId = "capacitor-id-001",
-                    componentSlug = "capacitor",
-                    description = "C1",
-                    comment = "100nF",
-                    kicadFootprint = "Capacitors_SMD:C_0603",
-                ),
-                BomItem(
-                    bomnetId = "node-3",
-                    number = 3,
-                    componentId = "no-footprint-id-001",
-                    componentSlug = "inductor",
-                    description = "L1",
-                    comment = "10uH",
-                    kicadFootprint = null,
-                    // No footprint
-                ),
-            ),
-        )
+        val bomDoc =
+            BomDocument(
+                schemaVersion = 1,
+                items =
+                    listOf(
+                        BomItem(
+                            bomnetId = "node-1",
+                            number = 1,
+                            componentId = "resistor-id-001",
+                            componentSlug = "resistor",
+                            description = "R1",
+                            comment = "10k",
+                            kicadFootprint = "Resistors_Rounded:S_0402",
+                        ),
+                        BomItem(
+                            bomnetId = "node-2",
+                            number = 2,
+                            componentId = "capacitor-id-001",
+                            componentSlug = "capacitor",
+                            description = "C1",
+                            comment = "100nF",
+                            kicadFootprint = "Capacitors_SMD:C_0603",
+                        ),
+                        BomItem(
+                            bomnetId = "node-3",
+                            number = 3,
+                            componentId = "no-footprint-id-001",
+                            componentSlug = "inductor",
+                            description = "L1",
+                            comment = "10uH",
+                            kicadFootprint = null,
+                            // No footprint
+                        ),
+                    ),
+            )
         BomRepository.save(paths, bomDoc)
 
         // Nets with connections
@@ -207,12 +218,12 @@ class KiCadExportRepositoryTest {
         val pcbContent = Files.readString(result.pcbPath)
         assertTrue(pcbContent.contains("(kicad_pcb"), "Should start with kicad_pcb")
         assertTrue(pcbContent.contains("(version 20241021)"), "Should have KiCAD 10 version")
-        assertTrue(pcbContent.contains("(layers)"), "Should have layers")
-        assertTrue(pcbContent.contains("(nets)"), "Should have nets")
-        assertTrue(pcbContent.contains("(net_code 1"), "Should have net_code")
-        assertTrue(pcbContent.contains("(net_name \"GND\")"), "Should have GND net_name")
-        // No modules — modules are created via Load Netlist
-        assertTrue(pcbContent.contains("(graphic lines"), "Should have board outline")
+        assertTrue(pcbContent.contains("(layers"), "Should have layers")
+        assertTrue(pcbContent.contains("(nets"), "Should have nets")
+        assertTrue(pcbContent.contains("(net 1 \"GND\")"), "Should have GND net")
+        // Should have modules (components)
+        assertTrue(pcbContent.contains("(module"), "Should have module sections")
+        assertTrue(pcbContent.contains("(gr_line"), "Should have board outline")
     }
 
     @Test

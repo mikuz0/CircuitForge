@@ -132,9 +132,9 @@ object KiCadExportRepository {
         val proPath = exportsDir.resolve("$projectName.kicad_pro")
         writeKiCadPro(proPath, projectName, netDoc)
 
-        // Генерируем .kicad_pcb (без модулей — стандартный workflow KiCAD)
+        // Генерируем .kicad_pcb
         val pcbPath = exportsDir.resolve("$projectName.kicad_pcb")
-        writeKiCadPcb(pcbPath, projectName, netDoc)
+        writeKiCadPcb(pcbPath, projectName, netDoc, exportedModules)
 
         // Генерируем .net (KiCAD netlist)
         val netPath = KiCadNetlistGenerator.generate(paths, projectName, paths.projectDir.toString())
@@ -258,12 +258,13 @@ object KiCadExportRepository {
 
     /**
      * Генерирует .kicad_pcb файл (текстовый формат KiCAD 10).
-     * Без модулей — стандартный workflow: модули создаются через Load Netlist.
+     * Включает модули (компоненты), сети, outline и зоны.
      */
     private fun writeKiCadPcb(
         path: Path,
         projectName: String,
         netDoc: NetDocument,
+        modules: List<KiCadModule>,
     ) {
         val writer = path.toFile().bufferedWriter()
         try {
@@ -278,89 +279,129 @@ object KiCadExportRepository {
             writer.write("    )\n")
             writer.write("    (paper \"A4\")\n\n")
 
-            // Layers - KiCAD 10 format (only standard layers 0-4, 27-31)
-            writer.write("    (layers)\n")
+            // Layers - KiCAD 10 format (все стандартные слои 0-31)
+            writer.write("    (layers\n")
             writer.write("        (0 \"F.Cu\" signal)\n")
             writer.write("        (1 \"F.Adhes\" user \"F.Adhesive\")\n")
-            writer.write("        (2 \"B.Cu\" signal)\n")
-            writer.write("        (3 \"B.Adhes\" user \"B.Adhesive\")\n")
-            writer.write("        (4 \"F.Paste\" user)\n")
-            writer.write("        (5 \"B.Paste\" user)\n")
-            writer.write("        (6 \"F.SilkS\" user \"F.Silkscreen\")\n")
-            writer.write("        (7 \"B.SilkS\" user \"B.Silkscreen\")\n")
-            writer.write("        (8 \"F.Mask\" user)\n")
-            writer.write("        (9 \"B.Mask\" user)\n")
-            writer.write("        (10 \"Dwgs.User\" user \"User.Drawings\")\n")
-            writer.write("        (11 \"Cmts.User\" user \"User.Comments\")\n")
-            writer.write("        (12 \"Eco1.User\" user \"User.Eco1\")\n")
-            writer.write("        (13 \"Eco2.User\" user \"User.Eco2\")\n")
-            writer.write("        (14 \"Edge.Cuts\" user)\n")
-            writer.write("        (15 \"Margin\" user)\n")
-            writer.write("        (16 \"F.CrtYd\" user \"F.Courtyard\")\n")
-            writer.write("        (17 \"B.CrtYd\" user \"B.Courtyard\")\n")
-            writer.write("        (18 \"F.Fab\" user)\n")
-            writer.write("        (19 \"B.Fab\" user)\n")
+            writer.write("        (2 \"B.Adhes\" user \"B.Adhesive\")\n")
+            writer.write("        (3 \"F.Paste\" user)\n")
+            writer.write("        (4 \"B.Paste\" user)\n")
+            writer.write("        (5 \"F.SilkS\" user \"F.Silkscreen\")\n")
+            writer.write("        (6 \"B.SilkS\" user \"B.Silkscreen\")\n")
+            writer.write("        (7 \"F.Mask\" user)\n")
+            writer.write("        (8 \"B.Mask\" user)\n")
+            writer.write("        (9 \"Dwgs.User\" user \"User.Drawings\")\n")
+            writer.write("        (10 \"Cmts.User\" user \"User.Comments\")\n")
+            writer.write("        (11 \"Eco1.User\" user \"User.Eco1\")\n")
+            writer.write("        (12 \"Eco2.User\" user \"User.Eco2\")\n")
+            writer.write("        (13 \"Edge.Cuts\" user)\n")
+            writer.write("        (14 \"Margin\" user)\n")
+            writer.write("        (15 \"F.CrtYd\" user \"F.Courtyard\")\n")
+            writer.write("        (16 \"B.CrtYd\" user \"B.Courtyard\")\n")
+            writer.write("        (17 \"F.Fab\" user)\n")
+            writer.write("        (18 \"B.Fab\" user)\n")
+            writer.write("        (19 \"User.1\" user)\n")
+            writer.write("        (20 \"User.2\" user)\n")
+            writer.write("        (21 \"User.3\" user)\n")
+            writer.write("        (22 \"User.4\" user)\n")
+            writer.write("        (23 \"User.5\" user)\n")
+            writer.write("        (24 \"User.6\" user)\n")
+            writer.write("        (25 \"User.7\" user)\n")
+            writer.write("        (26 \"User.8\" user)\n")
+            writer.write("        (27 \"User.9\" user)\n")
+            writer.write("        (28 \"Dwgs.User\" user \"User.Drawings\")\n")
+            writer.write("        (29 \"Cmts.User\" user \"User.Comments\")\n")
+            writer.write("        (30 \"User.10\" user)\n")
+            writer.write("        (31 \"B.Cu\" signal)\n")
             writer.write("    )\n\n")
 
             // Setup
             writer.write("    (setup\n")
             writer.write("        (pad_to_mask_clearance 0)\n")
             writer.write("        (solder_mask_min_width 0.25)\n")
-            writer.write("        (layer_range { F.Cu B.Cu })\n")
+            writer.write("        (layer_range (0 31))\n")
             writer.write("    )\n\n")
 
-            // Nets - KiCAD 10 format
+            // Nets - KiCAD 10 PCB format (только net code + name)
             writer.write("    (nets\n")
             writer.write("        (net 0 \"\")\n")
             netDoc.nets.withIndex().forEach { (i, net) ->
                 val netCode = i + 1
-                writer.write("        (net_code $netCode\n")
-                writer.write("            (net_name \"${escapeKiCadString(net.name)}\")\n")
-                if (net.connections.isNotEmpty()) {
-                    writer.write("            (port_pins\n")
-                    net.connections.forEach { conn ->
-                        writer.write(
-                            "                (ref_des \"${escapeKiCadString(conn.refDes)}\" " +
-                                "\"${escapeKiCadString(conn.pinNumber)}\")\n",
-                        )
-                    }
-                    writer.write("            )\n")
-                }
-                writer.write("        )\n")
+                writer.write("        (net $netCode \"${escapeKiCadString(net.name)}\")\n")
             }
             writer.write("    )\n\n")
 
-            // Board outline
+            // Board outline - gr_line entries
             writer.write("    (graphic lines\n")
-            writer.write("        (line (start 0 0) (end 210 0) (layer \"Edge.Cuts\"))\n")
-            writer.write("        (line (start 210 0) (end 210 297) (layer \"Edge.Cuts\"))\n")
-            writer.write("        (line (start 210 297) (end 0 297) (layer \"Edge.Cuts\"))\n")
-            writer.write("        (line (start 0 297) (end 0 0) (layer \"Edge.Cuts\"))\n")
+            writer.write("        (gr_line (start 0 0) (end 210 0) (layer \"Edge.Cuts\") (width 0.15))\n")
+            writer.write("        (gr_line (start 210 0) (end 210 297) (layer \"Edge.Cuts\") (width 0.15))\n")
+            writer.write("        (gr_line (start 210 297) (end 0 297) (layer \"Edge.Cuts\") (width 0.15))\n")
+            writer.write("        (gr_line (start 0 297) (end 0 0) (layer \"Edge.Cuts\") (width 0.15))\n")
             writer.write("    )\n\n")
 
-            // Zones (copper pours)
-            for (layer in listOf(layerIdxFcu, layerIdxBcu)) {
-                writer.write("    (zone layer $layer (net 0) (net_class Default) (always_refill)\n")
-                writer.write("        (locked (attr solder_paste_remove))\n")
-                writer.write("        (hatch edge 0.3\n")
-                writer.write("            (connect_pads (clearance 0.15))\n")
-                writer.write("            (fill (mode sg) (thermal_gap 0.5) (thermal_bridge_width 0.3))\n")
-                writer.write("        )\n")
-                writer.write("        (polygon\n")
-                writer.write("            (pts\n")
-                writer.write("                (xy 0 0)\n")
-                writer.write("                (xy 210 0)\n")
-                writer.write("                (xy 210 297)\n")
-                writer.write("                (xy 0 297)\n")
-                writer.write("            )\n")
-                writer.write("        )\n")
-                writer.write("    )\n\n")
+            // Modules (компоненты)
+            modules.forEach { module ->
+                writeKiCadModule(writer, module)
+            }
+
+            // Zones (copper pours) - только если есть модули
+            if (modules.isNotEmpty()) {
+                for (layerName in listOf("F.Cu", "B.Cu")) {
+                    writer.write("    (zone layer $layerName (net 0) (net_class \"Default\") (always_refill)\n")
+                    writer.write("        (hatch edge 0.3\n")
+                    writer.write("            (connect_pads (clearance 0.5))\n")
+                    writer.write("            (fill (mode sg) (thermal_gap 0.5) (thermal_bridge_width 0.3))\n")
+                    writer.write("        )\n")
+                    writer.write("        (polygon\n")
+                    writer.write("            (pts\n")
+                    writer.write("                (xy 0 0)\n")
+                    writer.write("                (xy 210 0)\n")
+                    writer.write("                (xy 210 297)\n")
+                    writer.write("                (xy 0 297)\n")
+                    writer.write("            )\n")
+                    writer.write("        )\n")
+                    writer.write("    )\n\n")
+                }
             }
 
             writer.write(")\n")
         } finally {
             writer.close()
         }
+    }
+
+    /**
+     * Генерирует один модуль (компонент) в формате KiCAD.
+     */
+    private fun writeKiCadModule(
+        writer: java.io.BufferedWriter,
+        module: KiCadModule,
+    ) {
+        val refDes = escapeKiCadString(module.refDes)
+        val footprint = escapeKiCadString(module.footprint)
+        val value = escapeKiCadString(module.value)
+        val x = module.x.toInt()
+        val y = module.y.toInt()
+        val rot = module.rotation.toInt()
+
+        writer.write("    (module \"$footprint\" (layer \"F.Cu\") (at $x $y) (tedit 60000000)\n")
+        writer.write("        (fp_text reference \"$refDes\" (at 0 0) (layer \"F.SilkS\")\n")
+        writer.write("            (effects (font (size 1 1) (thickness 0.15)))\n")
+        writer.write("        )\n")
+        writer.write("        (fp_text value \"$value\" (at 0 2) (layer \"F.Fab\")\n")
+        writer.write("            (effects (font (size 1 1) (thickness 0.15)))\n")
+        writer.write("        )\n")
+
+        // Pads - создаём по количеству портов
+        module.ports.forEachIndexed { index, port ->
+            val pinNum = port.pinNumber.takeIf { it.isNotBlank() } ?: (index + 1).toString()
+            // Позиции пинов генерируются на основе footprint, здесь указываем только номер и тип
+            writer.write("        (pad \"$pinNum\" ${module.padType} rect (at 0 0) (size 1 1)\n")
+            writer.write("            (layers \"F.Cu\" \"F.Paste\" \"F.Mask\")\n")
+            writer.write("        )\n")
+        }
+
+        writer.write("    )\n\n")
     }
 
     // writeKiCadModule removed — modules are created via Load Netlist in KiCAD

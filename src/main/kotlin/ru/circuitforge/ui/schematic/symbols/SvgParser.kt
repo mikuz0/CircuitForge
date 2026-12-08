@@ -4,6 +4,7 @@ import com.github.weisj.jsvg.SVGDocument
 import com.github.weisj.jsvg.parser.LoaderContext
 import com.github.weisj.jsvg.parser.SVGLoader
 import com.github.weisj.jsvg.ui.jfx.FXSVGCanvas
+import javafx.scene.control.ScrollPane
 import javafx.scene.layout.Pane
 import org.slf4j.LoggerFactory
 import java.io.ByteArrayInputStream
@@ -17,6 +18,11 @@ class SvgParser {
     private val logger = LoggerFactory.getLogger(SvgParser::class.java)
     private val svgLoader = SVGLoader()
 
+    companion object {
+        private const val MIN_PREVIEW_SIZE = 150.0
+        private const val MAX_PREVIEW_SIZE = 500.0
+    }
+
     /**
      * Парсит SVG-строку в JavaFX Pane с FXSVGCanvas внутри.
      */
@@ -29,14 +35,47 @@ class SvgParser {
             val svgDocument = loadSvgDocument(svgString)
             val canvas = createFxSvgCanvas(svgDocument)
 
-            Pane().apply {
+            // Получаем размеры SVG из viewBox
+            val vb = svgDocument.viewBox()
+            val svgWidth = vb.width.toDouble()
+            val svgHeight = vb.height.toDouble()
+
+            // Доступная область для масштабирования
+            val availableWidth = width.coerceIn(MIN_PREVIEW_SIZE, MAX_PREVIEW_SIZE)
+            val availableHeight = height.coerceIn(MIN_PREVIEW_SIZE, MAX_PREVIEW_SIZE)
+
+            // Вычисляем scale с сохранением пропорций
+            val scaleX = availableWidth / svgWidth.coerceAtLeast(1.0)
+            val scaleY = availableHeight / svgHeight.coerceAtLeast(1.0)
+            val scale = minOf(scaleX, scaleY)
+
+            // Масштабируем если слишком маленький
+            val scaledWidth = svgWidth * scale
+            val scaledHeight = svgHeight * scale
+
+            canvas.prefWidth = scaledWidth
+            canvas.prefHeight = scaledHeight
+            canvas.minWidth = scaledWidth
+            canvas.minHeight = scaledHeight
+            canvas.maxWidth = scaledWidth
+            canvas.maxHeight = scaledHeight
+
+            // Оборачиваем в ScrollPane для возможности прокрутки
+            val scrollPane =
+                ScrollPane(canvas).apply {
+                    hbarPolicy = ScrollPane.ScrollBarPolicy.AS_NEEDED
+                    vbarPolicy = ScrollPane.ScrollBarPolicy.AS_NEEDED
+                }
+
+            return Pane().apply {
                 userData = Pair(svgDocument, svgString) // Document + original string
-                children.add(canvas)
+                children.add(scrollPane)
                 prefWidth = width
                 prefHeight = height
             }
         } catch (e: Exception) {
-            logger.error("Failed to parse SVG: ${e.message}", e)
+            logger.warn("Failed to parse SVG: ${e.message}")
+            logger.debug("SVG content (first 500 chars): ${svgString.take(500)}")
             Pane().apply {
                 prefWidth = width
                 prefHeight = height

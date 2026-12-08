@@ -49,7 +49,10 @@ class FootprintWindow : ProjectAware {
     private val footprintTable = TableView<FootprintItem>()
 
     // UI — центральная колонка: SVG-превью
-    private val previewPane = Pane()
+    private val previewPane =
+        Pane().apply {
+            children.add(Label(I18n.tr("footprint.preview.placeholder") ?: "Select a footprint to preview"))
+        }
     private val svgParser = SvgParser()
     private val previewScrollPane =
         ScrollPane(previewPane).apply {
@@ -181,15 +184,28 @@ class FootprintWindow : ProjectAware {
         }
 
         svgPreviewService.stateProperty().addListener { _, _, newState ->
-            if (newState == State.SUCCEEDED) {
-                javafx.application.Platform.runLater {
-                    previewPane.children.setAll(svgPreviewService.value)
+            when (newState) {
+                State.SUCCEEDED -> {
+                    val result = svgPreviewService.value
+                    javafx.application.Platform.runLater {
+                        if (result != null && result.children.isNotEmpty()) {
+                            previewPane.children.setAll(result.children)
+                        } else {
+                            previewPane.children.setAll(
+                                Label(I18n.tr("footprint.preview.empty") ?: "No preview available"),
+                            )
+                        }
+                    }
                 }
-            } else if (newState == State.FAILED) {
-                javafx.application.Platform.runLater {
-                    previewPane.children.clear()
-                    logger.error("SVG preview failed", svgPreviewService.exception)
+                State.FAILED -> {
+                    javafx.application.Platform.runLater {
+                        logger.error("SVG preview failed", svgPreviewService.exception)
+                        previewPane.children.setAll(
+                            Label(I18n.tr("footprint.preview.error") ?: "Preview error"),
+                        )
+                    }
                 }
+                else -> {}
             }
         }
     }
