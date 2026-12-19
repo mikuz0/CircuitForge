@@ -78,6 +78,7 @@ class ComponentsWindow : ProjectAware {
     private val renameButton = Button(I18n.tr("components.btn.rename.file") ?: "Переименовать")
 
     // Кнопки компонентов
+    private val componentNewFromRuleButton = Button(I18n.tr("components.btn.new.from.rule"))
     private val componentSaveButton = Button(I18n.tr("components.btn.save"))
     private val componentDeleteButton = Button(I18n.tr("components.btn.delete"))
     private val componentRevertButton = Button(I18n.tr("components.btn.revert"))
@@ -243,7 +244,7 @@ class ComponentsWindow : ProjectAware {
         GridPane.setConstraints(refDesField, 1, 5)
         grid.children.setAll(classLabel, componentClassLabel, kindLabel, kindComboBox, nameLabel, componentNameField, descLabel, componentDescField, refPrefixLabel, refPrefixField, refDesLabel, refDesField)
         val buttonBar =
-            HBox(10.0, componentSaveButton, componentDuplicateButton, componentDeleteButton, componentRevertButton).apply {
+            HBox(10.0, componentNewFromRuleButton, componentSaveButton, componentDuplicateButton, componentDeleteButton, componentRevertButton).apply {
                 alignment = Pos.CENTER_LEFT
             }
         val formPanel =
@@ -521,6 +522,7 @@ class ComponentsWindow : ProjectAware {
     }
 
     private fun setupEventHandlers() {
+        componentNewFromRuleButton.setOnAction { newComponentFromRule() }
         componentSaveButton.setOnAction { saveComponent() }
         componentDuplicateButton.setOnAction { duplicateComponent() }
         componentDeleteButton.setOnAction { deleteComponent() }
@@ -741,6 +743,44 @@ class ComponentsWindow : ProjectAware {
         fileNameField.clear()
         editingComponentSlug = null
         isDirty = false
+    }
+
+    /**
+     * Открывает диалог создания компонента на основе правил проекта.
+     */
+    private fun newComponentFromRule() {
+        val rules =
+            rulesBundle ?: run {
+                UiUtils.errorAlert(
+                    I18n.tr("common.alert.error"),
+                    I18n.tr("new.from.rule.no.rules"),
+                )
+                return
+            }
+
+        val result = NewComponentFromRuleDialog.showAndSelect(stage, rules)
+        result?.let { populateFormFromRule(it) }
+    }
+
+    /**
+     * Заполняет форму данными из правил компонента.
+     */
+    private fun populateFormFromRule(result: NewComponentFromRuleDialog.SelectionResult) {
+        componentClassLabel.text = result.componentClass
+        componentNameField.text = result.componentClass
+        componentDescField.text = ""
+        refPrefixField.text = result.refPrefix
+        refDesField.clear()
+        fileNameField.clear()
+        fileNameLabel.text = ""
+        editingComponentSlug = null
+
+        portList.setAll(result.ports)
+        mainPropertyList.setAll(result.mainProperties)
+        extraPropertyList.setAll(result.extraProperties)
+
+        isDirty = true
+        clearWarningMarkers()
     }
 
     private fun loadComponentIntoForm(summary: ComponentSummary) {
